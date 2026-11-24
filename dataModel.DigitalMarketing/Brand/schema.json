@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schemaVersion": "1.3.0",
+  "$id": "https://smart-data-models.github.io/dataModel.DigitalMarketing/Brand/schema.json",
+  "title": "Smart Data Models - Brand",
+  "description": "A brand operated by a legal organization. It represents a commercial identity (name, sector) decoupled from the legal entity (Organization) so that a single Organization can operate several Brands and one Brand can group several DigitalAssets (web, app, social profiles).",
+  "modelTags": "DigitalMarketing",
+  "derivedFrom": "",
+  "license": "https://github.com/smart-data-models/dataModel.DigitalMarketing/blob/master/LICENSE.md",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+    },
+    {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Brand"
+          ],
+          "description": "Property. NGSI Entity type. It has to be Brand."
+        },
+        "businessSection": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-U]|[0-9]{2}(?:\\.[0-9]{1,2})?)$",
+            "description": "Property. Model:'https://schema.org/Text'. NACE Rev. 2.1 code in canonical form: section letter (A-U), division (XX), group (XX.Y) or class (XX.YY). Letter and digits are NEVER concatenated"
+          },
+          "description": "Property. List of NACE Rev. 2.1 codes that classify the economic sector(s) of the brand. Example: ['62.01', '73.11'] for IT consulting + advertising agencies. Levels can be mixed in the same list when precision varies per sector"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Property. Model:'https://schema.org/URL'. Canonical URL of the brand (corporate site, landing, etc.)"
+        },
+        "refOrganization": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+              "description": "Property. Identifier format of any NGSI entity"
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "description": "Property. Identifier format of any NGSI entity"
+            }
+          ],
+          "description": "Relationship. Model:'https://schema.org/URL'. URN of the Organization that legally owns and operates this brand"
+        }
+      }
+    }
+  ],
+  "required": [
+    "id",
+    "type",
+    "name",
+    "businessSection",
+    "refOrganization"
+  ]
+}
