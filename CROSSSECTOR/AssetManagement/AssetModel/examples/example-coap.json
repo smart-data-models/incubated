@@ -1,0 +1,74 @@
+{
+  "id": "urn:ngsi-ld:AssetModel:ExampleCo:TH100L:v1",
+  "type": "AssetModel",
+  "name": "TH100-L firmware 2",
+  "homologationStatus": "active",
+  "homologatedBy": "urn:ngsi-ld:Organization:ExampleLab",
+  "dateHomologated": "2025-09-15T00:00:00Z",
+  "homologationReport": "https://example.org/homologation/2025-044/report.pdf",
+  "supportedFirmware": [
+    "2.1.3"
+  ],
+  "serviceCategory": [
+    "environment"
+  ],
+  "dataMapping": {
+    "source": {
+      "protocol": "coap",
+      "interaction": "push",
+      "contentType": "application/senml+json",
+      "timestamp": {
+        "selector": {
+          "type": "senml",
+          "field": "bt"
+        },
+        "unit": "SEC"
+      }
+    },
+    "mappings": [
+      {
+        "selector": {
+          "type": "lwm2m",
+          "path": "3303/0/5700"
+        },
+        "target": {
+          "entityType": "WeatherObserved",
+          "attribute": "temperature",
+          "unitCode": "CEL",
+          "valueType": "number"
+        },
+        "sourceUnit": "CEL"
+      },
+      {
+        "selector": {
+          "type": "lwm2m",
+          "path": "3304/0/5700"
+        },
+        "target": {
+          "entityType": "WeatherObserved",
+          "attribute": "relativeHumidity",
+          "unitCode": "C62",
+          "valueType": "number"
+        },
+        "sourceUnit": "P1",
+        "scale": 0.01
+      }
+    ]
+  },
+  "measurementRange": [
+    {
+      "attribute": "temperature",
+      "minimum": -40,
+      "maximum": 85,
+      "unitCode": "CEL"
+    },
+    {
+      "attribute": "relativeHumidity",
+      "minimum": 0,
+      "maximum": 1,
+      "unitCode": "C62"
+    }
+  ],
+  "reportingPeriodMin": 300,
+  "reportingPeriodMax": 900
+}

@@ -1,0 +1,74 @@
+{
+  "id": "urn:ngsi-ld:AssetModel:ExampleCo:AQ50:v1",
+  "type": "AssetModel",
+  "name": "AQ50 firmware 1",
+  "homologationStatus": "active",
+  "homologatedBy": "urn:ngsi-ld:Organization:ExampleLab",
+  "dateHomologated": "2025-06-03T00:00:00Z",
+  "homologationReport": "https://example.org/homologation/2025-031/report.pdf",
+  "supportedFirmware": [
+    "1.4.2"
+  ],
+  "serviceCategory": [
+    "environment"
+  ],
+  "dataMapping": {
+    "source": {
+      "protocol": "http",
+      "interaction": "push",
+      "contentType": "application/json",
+      "timestamp": {
+        "selector": {
+          "type": "jsonpath",
+          "expr": "$.ts"
+        },
+        "format": "iso8601"
+      }
+    },
+    "mappings": [
+      {
+        "selector": {
+          "type": "jsonpath",
+          "expr": "$.data.temp_f"
+        },
+        "target": {
+          "entityType": "WeatherObserved",
+          "attribute": "temperature",
+          "unitCode": "CEL"
+        },
+        "sourceUnit": "FAH",
+        "scale": 0.5555555555555556,
+        "offset": -17.77777777777778,
+        "decimals": 2
+      },
+      {
+        "selector": {
+          "type": "jsonpath",
+          "expr": "$.readings[?@.k=='pm10'].v"
+        },
+        "target": {
+          "entityType": "AirQualityObserved",
+          "attribute": "pm10",
+          "unitCode": "GQ",
+          "valueType": "number"
+        }
+      }
+    ]
+  },
+  "measurementRange": [
+    {
+      "attribute": "temperature",
+      "minimum": -40,
+      "maximum": 85,
+      "unitCode": "CEL"
+    },
+    {
+      "attribute": "pm10",
+      "minimum": 0,
+      "maximum": 1000,
+      "unitCode": "GQ"
+    }
+  ],
+  "reportingPeriodMin": 600,
+  "reportingPeriodMax": 1800
+}
