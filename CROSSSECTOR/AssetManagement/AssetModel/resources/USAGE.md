@@ -68,8 +68,10 @@ discarded:
   Its integration is 1:1 with it, because a firmware that changes the integration is another variant. Separate
   entities would always be related 1:1:1.
 - **Consistency has a cost.** Three entities and two relationships per variant, written by the same actor at the same
-  time, have to be kept consistent. NGSI-LD has no joins, so the registration check and the catalogue would need two
-  or three queries instead of one read.
+  time, have to be kept consistent, and NGSI-LD batch operations report success or failure per entity, not for the
+  whole batch. Reading them back costs more too: the registration check and the catalogue would have to follow the
+  relationships (Linked Entity Retrieval or a query on linked entities, NGSI-LD clauses 4.5.23 and 4.9) instead of
+  reading one entity.
 - **History does not need extra entities.** The platform keeps the history of its entities, whether through the
   NGSI-LD temporal API or in its own historical database, so the changes of `homologationStatus` and of the other
   attributes can be queried there.
