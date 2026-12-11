@@ -1,0 +1,851 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schemaVersion": "0.0.1",
+  "$id": "https://smart-data-models.github.io/dataModel.AssetManagement/AssetModel/schema.json",
+  "title": "Smart Data Models - AssetManagement / AssetModel",
+  "description": "Integration and validation record of a product variant (model and firmware) in a given platform: how its data is integrated and whether it has been homologated for that environment. It is designed to be used together with the Smart Data Models type of the product (DeviceModel, StreetlightModel, WasteContainerModel...) through NGSI-LD multi-typing, with an entity type list such as DeviceModel and AssetModel.",
+  "modelTags": "AssetManagement",
+  "derivedFrom": "",
+  "license": "https://smart-data-models.github.io/dataModel.AssetManagement/AssetModel/LICENSE.md",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+    },
+    {
+      "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/Location-Commons"
+    },
+    {
+      "properties": {
+        "type": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "AssetModel"
+              ],
+              "description": "Property. NGSI Entity type. It has to be AssetModel"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Property. One of the NGSI-LD entity types"
+              },
+              "contains": {
+                "const": "AssetModel"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Property. NGSI-LD entity types (multi-typing, ETSI GS CIM 009 clause 4.16). It has to contain AssetModel"
+            }
+          ],
+          "description": "Property. NGSI Entity type. It has to be AssetModel or, with NGSI-LD multi-typing, an array of types that contains AssetModel, usually together with the type of the product model, e.g. DeviceModel"
+        },
+        "homologationStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "suspended",
+            "withdrawn",
+            "expired"
+          ],
+          "description": "Property. Model:'https://schema.org/Text'. Enum:'active, suspended, withdrawn, expired'. Status of the homologation of the variant in the platform, with the terms of ISO/IEC 17000: active, suspended (temporarily invalid), withdrawn (permanently invalid) or expired"
+        },
+        "dateHomologated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Property. Model:'https://schema.org/DateTime'. Date and time when the variant was homologated in the platform"
+        },
+        "homologatedBy": {
+          "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/EntityIdentifierType",
+          "description": "Relationship. Model:'https://schema.org/URL'. Organization that homologated the variant, e.g. a test laboratory"
+        },
+        "homologationReport": {
+          "type": "string",
+          "format": "uri",
+          "description": "Property. Model:'https://schema.org/URL'. Report of the homologation (compatibility, physical and integration checks)"
+        },
+        "supportedFirmware": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Property. A firmware version"
+          },
+          "minItems": 1,
+          "description": "Property. Model:'https://schema.org/Text'. Firmware versions covered by this variant: the integration and the homologation apply to them"
+        },
+        "serviceCategory": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Property. A service category"
+          },
+          "description": "Property. Model:'https://schema.org/Text'. Services of the platform in which the variant is used, e.g. environment, lighting or waste"
+        },
+        "refPreviousVersion": {
+          "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/EntityIdentifierType",
+          "description": "Relationship. Model:'https://schema.org/URL'. Previous variant of the same product model, replaced by this one"
+        },
+        "dataMapping": {
+          "type": "object",
+          "description": "JsonProperty. Model:'https://schema.org/StructuredValue'. How the data sent by this variant is read and mapped to Smart Data Models attributes. It describes the messages of the variant, never platform addresses (broker, paths, keys or topics), and each platform translates it to the configuration of its own agent. Stored verbatim as an NGSI-LD JsonProperty",
+          "properties": {
+            "source": {
+              "type": "object",
+              "required": [
+                "protocol",
+                "interaction",
+                "contentType"
+              ],
+              "description": "Property. Model:'https://schema.org/StructuredValue'. How the messages of the variant arrive and how they are read",
+              "properties": {
+                "protocol": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9+.-]*$",
+                  "description": "Property. Model:'https://schema.org/Text'. Protocol used by the variant, named as in the W3C Web of Things protocol bindings, e.g. http, mqtt, coap, modbus+tcp or opc.tcp"
+                },
+                "interaction": {
+                  "type": "string",
+                  "enum": [
+                    "push",
+                    "poll"
+                  ],
+                  "description": "Property. Model:'https://schema.org/Text'. Enum:'push, poll'. Who starts the exchange: the device sends (push) or the platform asks (poll)"
+                },
+                "contentType": {
+                  "type": "string",
+                  "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$",
+                  "description": "Property. Model:'https://schema.org/Text'. IANA media type of the messages, e.g. application/json, application/senml+json, application/cbor or application/octet-stream"
+                },
+                "envelope": {
+                  "type": "string",
+                  "description": "Property. Model:'https://schema.org/Text'. Name of the envelope added by a gateway around the device message, if any"
+                },
+                "thingModel": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Property. Model:'https://schema.org/URL'. W3C Web of Things Thing Model of the device, when the manufacturer publishes one"
+                },
+                "timestamp": {
+                  "type": "object",
+                  "description": "Property. Model:'https://schema.org/StructuredValue'. Where the observation time comes from. Per-record times of SenML packs take precedence",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "reception"
+                      ],
+                      "description": "Property. Model:'https://schema.org/Text'. Enum:'reception'. Use the reception time, typical of polled devices"
+                    },
+                    "selector": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "lwm2m",
+                            "senml",
+                            "lwm2mJson",
+                            "jsonpath",
+                            "modbus",
+                            "tdAffordance",
+                            "composite"
+                          ],
+                          "description": "Property. Model:'https://schema.org/Text'. Enum:'lwm2m, senml, lwm2mJson, jsonpath, modbus, tdAffordance, composite'. Kind of selector"
+                        },
+                        "path": {
+                          "type": "string",
+                          "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
+                          "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                        },
+                        "field": {
+                          "type": "string",
+                          "enum": [
+                            "bt"
+                          ],
+                          "description": "Property. Model:'https://schema.org/Text'. Enum:'bt'. Base field of a SenML pack or LwM2M JSON message, for the senml and lwm2mJson selectors"
+                        },
+                        "expr": {
+                          "type": "string",
+                          "description": "Property. Model:'https://schema.org/Text'. JSONPath expression (RFC 9535), for the jsonpath selector"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Property. Model:'https://schema.org/Text'. Name of the property or event in the Thing Model, for the tdAffordance selector"
+                        },
+                        "pointer": {
+                          "type": "string",
+                          "description": "Property. Model:'https://schema.org/Text'. JSON Pointer (RFC 6901) inside the payload of the affordance, for the tdAffordance selector"
+                        },
+                        "modv:entity": {
+                          "type": "string",
+                          "enum": [
+                            "Coil",
+                            "DiscreteInput",
+                            "HoldingRegister",
+                            "InputRegister"
+                          ],
+                          "description": "Property. Model:'https://schema.org/Text'. Enum:'Coil, DiscreteInput, HoldingRegister, InputRegister'. Modbus entity, as in the W3C Web of Things Modbus binding"
+                        },
+                        "modv:address": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 65535,
+                          "description": "Property. Model:'https://schema.org/Number'. Modbus register or coil address, as in the W3C Web of Things Modbus binding"
+                        },
+                        "modv:type": {
+                          "type": "string",
+                          "enum": [
+                            "xsd:boolean",
+                            "xsd:short",
+                            "xsd:unsignedShort",
+                            "xsd:int",
+                            "xsd:unsignedInt",
+                            "xsd:float"
+                          ],
+                          "description": "Property. Model:'https://schema.org/Text'. Enum:'xsd:boolean, xsd:short, xsd:unsignedShort, xsd:int, xsd:unsignedInt, xsd:float'. XML Schema data type of the Modbus value"
+                        },
+                        "modv:mostSignificantByte": {
+                          "type": "boolean",
+                          "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant byte comes first (default)"
+                        },
+                        "modv:mostSignificantWord": {
+                          "type": "boolean",
+                          "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant word comes first (default)"
+                        },
+                        "parts": {
+                          "type": "object",
+                          "properties": {
+                            "lon": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "lwm2m",
+                                    "senml",
+                                    "lwm2mJson",
+                                    "jsonpath",
+                                    "modbus",
+                                    "tdAffordance",
+                                    "composite"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'lwm2m, senml, lwm2mJson, jsonpath, modbus, tdAffordance, composite'. Kind of selector"
+                                },
+                                "path": {
+                                  "type": "string",
+                                  "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
+                                  "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                                },
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "bt"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'bt'. Base field of a SenML pack or LwM2M JSON message, for the senml and lwm2mJson selectors"
+                                },
+                                "expr": {
+                                  "type": "string",
+                                  "description": "Property. Model:'https://schema.org/Text'. JSONPath expression (RFC 9535), for the jsonpath selector"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "description": "Property. Model:'https://schema.org/Text'. Name of the property or event in the Thing Model, for the tdAffordance selector"
+                                },
+                                "pointer": {
+                                  "type": "string",
+                                  "description": "Property. Model:'https://schema.org/Text'. JSON Pointer (RFC 6901) inside the payload of the affordance, for the tdAffordance selector"
+                                },
+                                "modv:entity": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Coil",
+                                    "DiscreteInput",
+                                    "HoldingRegister",
+                                    "InputRegister"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'Coil, DiscreteInput, HoldingRegister, InputRegister'. Modbus entity, as in the W3C Web of Things Modbus binding"
+                                },
+                                "modv:address": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 65535,
+                                  "description": "Property. Model:'https://schema.org/Number'. Modbus register or coil address, as in the W3C Web of Things Modbus binding"
+                                },
+                                "modv:type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "xsd:boolean",
+                                    "xsd:short",
+                                    "xsd:unsignedShort",
+                                    "xsd:int",
+                                    "xsd:unsignedInt",
+                                    "xsd:float"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'xsd:boolean, xsd:short, xsd:unsignedShort, xsd:int, xsd:unsignedInt, xsd:float'. XML Schema data type of the Modbus value"
+                                },
+                                "modv:mostSignificantByte": {
+                                  "type": "boolean",
+                                  "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant byte comes first (default)"
+                                },
+                                "modv:mostSignificantWord": {
+                                  "type": "boolean",
+                                  "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant word comes first (default)"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "description": "Property. Model:'https://schema.org/StructuredValue'. Selector of the longitude"
+                            },
+                            "lat": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "lwm2m",
+                                    "senml",
+                                    "lwm2mJson",
+                                    "jsonpath",
+                                    "modbus",
+                                    "tdAffordance",
+                                    "composite"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'lwm2m, senml, lwm2mJson, jsonpath, modbus, tdAffordance, composite'. Kind of selector"
+                                },
+                                "path": {
+                                  "type": "string",
+                                  "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
+                                  "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                                },
+                                "field": {
+                                  "type": "string",
+                                  "enum": [
+                                    "bt"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'bt'. Base field of a SenML pack or LwM2M JSON message, for the senml and lwm2mJson selectors"
+                                },
+                                "expr": {
+                                  "type": "string",
+                                  "description": "Property. Model:'https://schema.org/Text'. JSONPath expression (RFC 9535), for the jsonpath selector"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "description": "Property. Model:'https://schema.org/Text'. Name of the property or event in the Thing Model, for the tdAffordance selector"
+                                },
+                                "pointer": {
+                                  "type": "string",
+                                  "description": "Property. Model:'https://schema.org/Text'. JSON Pointer (RFC 6901) inside the payload of the affordance, for the tdAffordance selector"
+                                },
+                                "modv:entity": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Coil",
+                                    "DiscreteInput",
+                                    "HoldingRegister",
+                                    "InputRegister"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'Coil, DiscreteInput, HoldingRegister, InputRegister'. Modbus entity, as in the W3C Web of Things Modbus binding"
+                                },
+                                "modv:address": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 65535,
+                                  "description": "Property. Model:'https://schema.org/Number'. Modbus register or coil address, as in the W3C Web of Things Modbus binding"
+                                },
+                                "modv:type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "xsd:boolean",
+                                    "xsd:short",
+                                    "xsd:unsignedShort",
+                                    "xsd:int",
+                                    "xsd:unsignedInt",
+                                    "xsd:float"
+                                  ],
+                                  "description": "Property. Model:'https://schema.org/Text'. Enum:'xsd:boolean, xsd:short, xsd:unsignedShort, xsd:int, xsd:unsignedInt, xsd:float'. XML Schema data type of the Modbus value"
+                                },
+                                "modv:mostSignificantByte": {
+                                  "type": "boolean",
+                                  "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant byte comes first (default)"
+                                },
+                                "modv:mostSignificantWord": {
+                                  "type": "boolean",
+                                  "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant word comes first (default)"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "description": "Property. Model:'https://schema.org/StructuredValue'. Selector of the latitude"
+                            }
+                          },
+                          "required": [
+                            "lon",
+                            "lat"
+                          ],
+                          "description": "Property. Model:'https://schema.org/StructuredValue'. Selectors of the longitude (lon) and latitude (lat) of a point, for the composite selector"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "description": "Property. Model:'https://schema.org/StructuredValue'. Where a value is taken from inside the message"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "iso8601",
+                        "epochSeconds",
+                        "epochMilliseconds"
+                      ],
+                      "description": "Property. Model:'https://schema.org/Text'. Enum:'iso8601, epochSeconds, epochMilliseconds'. Format of the selected time"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "SEC",
+                        "MS"
+                      ],
+                      "description": "Property. Model:'https://schema.org/Text'. Enum:'SEC, MS'. UN/CEFACT unit of a numeric selected time"
+                    }
+                  }
+                }
+              }
+            },
+            "mappings": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Property. Model:'https://schema.org/StructuredValue'. One entry per value taken from the messages",
+              "items": {
+                "type": "object",
+                "required": [
+                  "selector",
+                  "target"
+                ],
+                "description": "Property. Model:'https://schema.org/StructuredValue'. Mapping of one value of the message to one attribute",
+                "properties": {
+                  "selector": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "lwm2m",
+                          "senml",
+                          "lwm2mJson",
+                          "jsonpath",
+                          "modbus",
+                          "tdAffordance",
+                          "composite"
+                        ],
+                        "description": "Property. Model:'https://schema.org/Text'. Enum:'lwm2m, senml, lwm2mJson, jsonpath, modbus, tdAffordance, composite'. Kind of selector"
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
+                        "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "bt"
+                        ],
+                        "description": "Property. Model:'https://schema.org/Text'. Enum:'bt'. Base field of a SenML pack or LwM2M JSON message, for the senml and lwm2mJson selectors"
+                      },
+                      "expr": {
+                        "type": "string",
+                        "description": "Property. Model:'https://schema.org/Text'. JSONPath expression (RFC 9535), for the jsonpath selector"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Property. Model:'https://schema.org/Text'. Name of the property or event in the Thing Model, for the tdAffordance selector"
+                      },
+                      "pointer": {
+                        "type": "string",
+                        "description": "Property. Model:'https://schema.org/Text'. JSON Pointer (RFC 6901) inside the payload of the affordance, for the tdAffordance selector"
+                      },
+                      "modv:entity": {
+                        "type": "string",
+                        "enum": [
+                          "Coil",
+                          "DiscreteInput",
+                          "HoldingRegister",
+                          "InputRegister"
+                        ],
+                        "description": "Property. Model:'https://schema.org/Text'. Enum:'Coil, DiscreteInput, HoldingRegister, InputRegister'. Modbus entity, as in the W3C Web of Things Modbus binding"
+                      },
+                      "modv:address": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535,
+                        "description": "Property. Model:'https://schema.org/Number'. Modbus register or coil address, as in the W3C Web of Things Modbus binding"
+                      },
+                      "modv:type": {
+                        "type": "string",
+                        "enum": [
+                          "xsd:boolean",
+                          "xsd:short",
+                          "xsd:unsignedShort",
+                          "xsd:int",
+                          "xsd:unsignedInt",
+                          "xsd:float"
+                        ],
+                        "description": "Property. Model:'https://schema.org/Text'. Enum:'xsd:boolean, xsd:short, xsd:unsignedShort, xsd:int, xsd:unsignedInt, xsd:float'. XML Schema data type of the Modbus value"
+                      },
+                      "modv:mostSignificantByte": {
+                        "type": "boolean",
+                        "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant byte comes first (default)"
+                      },
+                      "modv:mostSignificantWord": {
+                        "type": "boolean",
+                        "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant word comes first (default)"
+                      },
+                      "parts": {
+                        "type": "object",
+                        "properties": {
+                          "lon": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "lwm2m",
+                                  "senml",
+                                  "lwm2mJson",
+                                  "jsonpath",
+                                  "modbus",
+                                  "tdAffordance",
+                                  "composite"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'lwm2m, senml, lwm2mJson, jsonpath, modbus, tdAffordance, composite'. Kind of selector"
+                              },
+                              "path": {
+                                "type": "string",
+                                "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
+                                "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                              },
+                              "field": {
+                                "type": "string",
+                                "enum": [
+                                  "bt"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'bt'. Base field of a SenML pack or LwM2M JSON message, for the senml and lwm2mJson selectors"
+                              },
+                              "expr": {
+                                "type": "string",
+                                "description": "Property. Model:'https://schema.org/Text'. JSONPath expression (RFC 9535), for the jsonpath selector"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Property. Model:'https://schema.org/Text'. Name of the property or event in the Thing Model, for the tdAffordance selector"
+                              },
+                              "pointer": {
+                                "type": "string",
+                                "description": "Property. Model:'https://schema.org/Text'. JSON Pointer (RFC 6901) inside the payload of the affordance, for the tdAffordance selector"
+                              },
+                              "modv:entity": {
+                                "type": "string",
+                                "enum": [
+                                  "Coil",
+                                  "DiscreteInput",
+                                  "HoldingRegister",
+                                  "InputRegister"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'Coil, DiscreteInput, HoldingRegister, InputRegister'. Modbus entity, as in the W3C Web of Things Modbus binding"
+                              },
+                              "modv:address": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65535,
+                                "description": "Property. Model:'https://schema.org/Number'. Modbus register or coil address, as in the W3C Web of Things Modbus binding"
+                              },
+                              "modv:type": {
+                                "type": "string",
+                                "enum": [
+                                  "xsd:boolean",
+                                  "xsd:short",
+                                  "xsd:unsignedShort",
+                                  "xsd:int",
+                                  "xsd:unsignedInt",
+                                  "xsd:float"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'xsd:boolean, xsd:short, xsd:unsignedShort, xsd:int, xsd:unsignedInt, xsd:float'. XML Schema data type of the Modbus value"
+                              },
+                              "modv:mostSignificantByte": {
+                                "type": "boolean",
+                                "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant byte comes first (default)"
+                              },
+                              "modv:mostSignificantWord": {
+                                "type": "boolean",
+                                "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant word comes first (default)"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "description": "Property. Model:'https://schema.org/StructuredValue'. Selector of the longitude"
+                          },
+                          "lat": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "lwm2m",
+                                  "senml",
+                                  "lwm2mJson",
+                                  "jsonpath",
+                                  "modbus",
+                                  "tdAffordance",
+                                  "composite"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'lwm2m, senml, lwm2mJson, jsonpath, modbus, tdAffordance, composite'. Kind of selector"
+                              },
+                              "path": {
+                                "type": "string",
+                                "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
+                                "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                              },
+                              "field": {
+                                "type": "string",
+                                "enum": [
+                                  "bt"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'bt'. Base field of a SenML pack or LwM2M JSON message, for the senml and lwm2mJson selectors"
+                              },
+                              "expr": {
+                                "type": "string",
+                                "description": "Property. Model:'https://schema.org/Text'. JSONPath expression (RFC 9535), for the jsonpath selector"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Property. Model:'https://schema.org/Text'. Name of the property or event in the Thing Model, for the tdAffordance selector"
+                              },
+                              "pointer": {
+                                "type": "string",
+                                "description": "Property. Model:'https://schema.org/Text'. JSON Pointer (RFC 6901) inside the payload of the affordance, for the tdAffordance selector"
+                              },
+                              "modv:entity": {
+                                "type": "string",
+                                "enum": [
+                                  "Coil",
+                                  "DiscreteInput",
+                                  "HoldingRegister",
+                                  "InputRegister"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'Coil, DiscreteInput, HoldingRegister, InputRegister'. Modbus entity, as in the W3C Web of Things Modbus binding"
+                              },
+                              "modv:address": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65535,
+                                "description": "Property. Model:'https://schema.org/Number'. Modbus register or coil address, as in the W3C Web of Things Modbus binding"
+                              },
+                              "modv:type": {
+                                "type": "string",
+                                "enum": [
+                                  "xsd:boolean",
+                                  "xsd:short",
+                                  "xsd:unsignedShort",
+                                  "xsd:int",
+                                  "xsd:unsignedInt",
+                                  "xsd:float"
+                                ],
+                                "description": "Property. Model:'https://schema.org/Text'. Enum:'xsd:boolean, xsd:short, xsd:unsignedShort, xsd:int, xsd:unsignedInt, xsd:float'. XML Schema data type of the Modbus value"
+                              },
+                              "modv:mostSignificantByte": {
+                                "type": "boolean",
+                                "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant byte comes first (default)"
+                              },
+                              "modv:mostSignificantWord": {
+                                "type": "boolean",
+                                "description": "Property. Model:'https://schema.org/Boolean'. True if the most significant word comes first (default)"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "description": "Property. Model:'https://schema.org/StructuredValue'. Selector of the latitude"
+                          }
+                        },
+                        "required": [
+                          "lon",
+                          "lat"
+                        ],
+                        "description": "Property. Model:'https://schema.org/StructuredValue'. Selectors of the longitude (lon) and latitude (lat) of a point, for the composite selector"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "description": "Property. Model:'https://schema.org/StructuredValue'. Where a value is taken from inside the message"
+                  },
+                  "target": {
+                    "type": "object",
+                    "required": [
+                      "entityType",
+                      "attribute"
+                    ],
+                    "description": "Property. Model:'https://schema.org/StructuredValue'. Entity type and attribute where the value is written",
+                    "properties": {
+                      "entityType": {
+                        "type": "string",
+                        "description": "Property. Model:'https://schema.org/Text'. Smart Data Models entity type, e.g. WeatherObserved or Device"
+                      },
+                      "attribute": {
+                        "type": "string",
+                        "description": "Property. Model:'https://schema.org/Text'. Smart Data Models attribute name"
+                      },
+                      "unitCode": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9]{2,3}$",
+                        "description": "Property. Model:'https://schema.org/Text'. UN/CEFACT code of the unit of the written value"
+                      },
+                      "valueType": {
+                        "type": "string",
+                        "enum": [
+                          "number",
+                          "integer",
+                          "boolean",
+                          "string"
+                        ],
+                        "description": "Property. Model:'https://schema.org/Text'. Enum:'number, integer, boolean, string'. Data type of the written value"
+                      },
+                      "propertyType": {
+                        "type": "string",
+                        "enum": [
+                          "Property",
+                          "GeoProperty"
+                        ],
+                        "description": "Property. Model:'https://schema.org/Text'. Enum:'Property, GeoProperty'. NGSI-LD attribute type"
+                      }
+                    }
+                  },
+                  "sourceUnit": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{2,3}$",
+                    "description": "Property. Model:'https://schema.org/Text'. UN/CEFACT code of the unit in which the device sends the value"
+                  },
+                  "scale": {
+                    "type": "number",
+                    "description": "Property. Model:'https://schema.org/Number'. Factor applied to the value: value x scale + offset"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "Property. Model:'https://schema.org/Number'. Term added to the value: value x scale + offset"
+                  },
+                  "decimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "Property. Model:'https://schema.org/Number'. Decimal places of the converted value"
+                  },
+                  "valueMap": {
+                    "type": "array",
+                    "description": "Property. Model:'https://schema.org/StructuredValue'. Table that translates device codes to Smart Data Models values",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "sourceValue",
+                        "targetValue"
+                      ],
+                      "description": "Property. Model:'https://schema.org/StructuredValue'. One translated value",
+                      "properties": {
+                        "sourceValue": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ],
+                          "description": "Property. Model:'https://schema.org/Text'. Value sent by the device"
+                        },
+                        "targetValue": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ],
+                          "description": "Property. Model:'https://schema.org/Text'. Value written in the attribute"
+                        }
+                      }
+                    }
+                  },
+                  "expression": {
+                    "type": "object",
+                    "required": [
+                      "language",
+                      "expr"
+                    ],
+                    "description": "Property. Model:'https://schema.org/StructuredValue'. Escape hatch for cases the mapping does not cover. It depends on the agent, so the language is declared",
+                    "properties": {
+                      "language": {
+                        "type": "string",
+                        "description": "Property. Model:'https://schema.org/Text'. Expression language, e.g. jexl"
+                      },
+                      "expr": {
+                        "type": "string",
+                        "description": "Property. Model:'https://schema.org/Text'. Expression"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "source",
+            "mappings"
+          ]
+        },
+        "measurementRange": {
+          "type": "array",
+          "description": "JsonProperty. Model:'https://schema.org/StructuredValue'. Valid range of each magnitude written by the variant, used to detect wrong values. Stored verbatim as an NGSI-LD JsonProperty",
+          "items": {
+            "type": "object",
+            "required": [
+              "attribute"
+            ],
+            "description": "Property. Model:'https://schema.org/StructuredValue'. Valid range of one magnitude",
+            "properties": {
+              "attribute": {
+                "type": "string",
+                "description": "Property. Model:'https://schema.org/Text'. Smart Data Models attribute name"
+              },
+              "minimum": {
+                "type": "number",
+                "description": "Property. Model:'https://schema.org/Number'. Lowest valid value"
+              },
+              "maximum": {
+                "type": "number",
+                "description": "Property. Model:'https://schema.org/Number'. Highest valid value"
+              },
+              "unitCode": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{2,3}$",
+                "description": "Property. Model:'https://schema.org/Text'. UN/CEFACT code of the unit of minimum and maximum"
+              }
+            }
+          }
+        },
+        "reportingPeriodMin": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Property. Model:'https://schema.org/Number'. Units:'second'. Shortest admissible time between two messages of the variant"
+        },
+        "reportingPeriodMax": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Property. Model:'https://schema.org/Number'. Units:'second'. Longest admissible time between two messages of the variant, used to detect devices without recent data"
+        }
+      }
+    }
+  ],
+  "required": [
+    "id",
+    "type",
+    "homologationStatus"
+  ]
+}
