@@ -96,7 +96,7 @@ Where a standard already names something, it is reused:
 | Protocol names (`http`, `mqtt`, `coap`, `modbus+tcp`) and Modbus terms (`modv:entity`, `modv:address`, `modv:type`) | W3C Web of Things, protocol binding templates |
 | Link to the manufacturer's device description (`thingModel`) and selectors by affordance (`tdAffordance`) | W3C WoT Thing Model and Thing Description |
 | Message format (`contentType`) | IANA media types (`application/json`, `application/senml+json`...) |
-| LwM2M resources (`3303/0/5700`) and SenML records | OMA LwM2M object model, RFC 8428 (SenML) |
+| LwM2M resources (`3303/0/5700`), resource instances (`3434/2/3/1`) and SenML records | OMA LwM2M object model, RFC 8428 (SenML) |
 | Paths inside a JSON message | JSONPath (RFC 9535), JSON Pointer (RFC 6901) |
 | Units | UN/CEFACT common codes (`CEL`, `C62`...), as in the rest of Smart Data Models |
 
@@ -115,6 +115,15 @@ product, are in the same folder:
 
 The LwM2M selectors also serve when a gateway relays the data over MQTT: `protocol` is then `mqtt`, `contentType`
 `application/json`, and `envelope` names the wrapper that the gateway adds.
+
+**Devices that write several entities of the same type.** A device may write one entity of a type per channel: a
+traffic radar, one `TrafficFlowObserved` per lane; a people counter, one `ItemFlowObserved` per counting line, direction
+and class. How many channels a device has, and which entity each one feeds, depends on how each device is installed
+and configured, not on the variant. So `dataMapping` only marks those mappings with `perInstance`, and uses a wildcard
+where the number of channels varies: `3434/*/5700` for every instance of an LwM2M object, `3434/*/3/*` also for every
+instance of a multiple resource, or `$.lanes[*].count` in JSON. The platform decides, for each device, which entity
+receives each value from where the value is in the message: for instance, by adding the object instance to the entity
+identifier, or with a table of outputs kept in the device, from which it configures its agent.
 
 Each platform translates `dataMapping` into its own agent. Translating it into FIWARE IoT Agent JSON config groups
 (HTTP and MQTT, with JEXL expressions) has been checked end to end against an NGSI-LD broker. One detail for whoever

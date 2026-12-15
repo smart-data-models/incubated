@@ -156,8 +156,8 @@
                         },
                         "path": {
                           "type": "string",
-                          "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
-                          "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                          "pattern": "^[0-9]+/([0-9]+|\\*)/[0-9]+(/([0-9]+|\\*))?$",
+                          "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M path object/instance/resource, or object/instance/resource/resource instance for a multiple resource, for the lwm2m selector. An asterisk as instance or resource instance matches all of them, together with perInstance in target"
                         },
                         "field": {
                           "type": "string",
@@ -235,8 +235,8 @@
                                 },
                                 "path": {
                                   "type": "string",
-                                  "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
-                                  "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                                  "pattern": "^[0-9]+/([0-9]+|\\*)/[0-9]+(/([0-9]+|\\*))?$",
+                                  "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M path object/instance/resource, or object/instance/resource/resource instance for a multiple resource, for the lwm2m selector. An asterisk as instance or resource instance matches all of them, together with perInstance in target"
                                 },
                                 "field": {
                                   "type": "string",
@@ -317,8 +317,8 @@
                                 },
                                 "path": {
                                   "type": "string",
-                                  "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
-                                  "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                                  "pattern": "^[0-9]+/([0-9]+|\\*)/[0-9]+(/([0-9]+|\\*))?$",
+                                  "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M path object/instance/resource, or object/instance/resource/resource instance for a multiple resource, for the lwm2m selector. An asterisk as instance or resource instance matches all of them, together with perInstance in target"
                                 },
                                 "field": {
                                   "type": "string",
@@ -445,8 +445,8 @@
                       },
                       "path": {
                         "type": "string",
-                        "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
-                        "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                        "pattern": "^[0-9]+/([0-9]+|\\*)/[0-9]+(/([0-9]+|\\*))?$",
+                        "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M path object/instance/resource, or object/instance/resource/resource instance for a multiple resource, for the lwm2m selector. An asterisk as instance or resource instance matches all of them, together with perInstance in target"
                       },
                       "field": {
                         "type": "string",
@@ -524,8 +524,8 @@
                               },
                               "path": {
                                 "type": "string",
-                                "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
-                                "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                                "pattern": "^[0-9]+/([0-9]+|\\*)/[0-9]+(/([0-9]+|\\*))?$",
+                                "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M path object/instance/resource, or object/instance/resource/resource instance for a multiple resource, for the lwm2m selector. An asterisk as instance or resource instance matches all of them, together with perInstance in target"
                               },
                               "field": {
                                 "type": "string",
@@ -606,8 +606,8 @@
                               },
                               "path": {
                                 "type": "string",
-                                "pattern": "^[0-9]+/[0-9]+/[0-9]+$",
-                                "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M resource path object/instance/resource, for the lwm2m selector"
+                                "pattern": "^[0-9]+/([0-9]+|\\*)/[0-9]+(/([0-9]+|\\*))?$",
+                                "description": "Property. Model:'https://schema.org/Text'. OMA LwM2M path object/instance/resource, or object/instance/resource/resource instance for a multiple resource, for the lwm2m selector. An asterisk as instance or resource instance matches all of them, together with perInstance in target"
                               },
                               "field": {
                                 "type": "string",
@@ -721,6 +721,10 @@
                           "GeoProperty"
                         ],
                         "description": "Property. Model:'https://schema.org/Text'. Enum:'Property, GeoProperty'. NGSI-LD attribute type"
+                      },
+                      "perInstance": {
+                        "type": "boolean",
+                        "description": "Property. Model:'https://schema.org/Boolean'. True if the device writes several entities of entityType, such as one per counting line or per traffic lane, so the entity that receives each value depends on where the value is in the message: the LwM2M path matched (3434/2/3/1), the normalized path of a JSONPath match (RFC 9535) or the Modbus address. The platform decides for each device which entity each location writes, for instance by adding the object instance to the entity identifier or with a table of outputs kept in the device. Selectors with a wildcard need it. False or absent: the device writes one entity of entityType"
                       }
                     }
                   },
