@@ -19,13 +19,17 @@ matters, and the platform knows how to integrate its data.
 | **Replacements and new firmware** | A firmware that changes the integration is a new variant (`…:v2`, with `refPreviousVersion` pointing to `…:v1`). Updating a device is changing the model it points to |
 
 It is not specific to a city: any NGSI-LD platform (a city, an industrial site, a utility) with its own IoT agents can
-use it. Each platform keeps its own `AssetModel` entities, because they record what that platform has evaluated. A
-manufacturer may also publish a reference one to make integration easier (`source` tells where it comes from).
+use it. Each platform keeps its own `AssetModel` entities, because the homologation records what that platform has
+evaluated. The integration, though, can be shared: a manufacturer or a community may publish a reference variant,
+which each platform adopts with its own homologation and cites with `source`, so that every platform integrates the
+device the same way and its data can be compared across platforms. It is not always possible: a gateway that wraps
+the messages, another version of a target model or attributes of the platform's own change the `dataMapping`, and
+the reference is then a starting point.
 
 ## 2. How to use it: multi-typing, not `refAssetModel`
 
 A variant in the catalogue **is** a product model and **is** an entry of the platform's catalogue, so it is one entity
-with both types (NGSI-LD multi-typing, ETSI GS CIM 009, clause 4.16):
+with both types (NGSI-LD multi-typing, ETSI TS 104 175, clause 5.2.3, formerly clause 4.16 of ETSI GS CIM 009):
 
 ```json
 {"id": "urn:ngsi-ld:AssetModel:ExampleCo:TH100:v2", "type": ["DeviceModel", "AssetModel"],
@@ -70,14 +74,14 @@ discarded:
 - **Consistency has a cost.** Three entities and two relationships per variant, written by the same actor at the same
   time, have to be kept consistent, and NGSI-LD batch operations report success or failure per entity, not for the
   whole batch. Reading them back costs more too: the registration check and the catalogue would have to follow the
-  relationships (Linked Entity Retrieval or a query on linked entities, NGSI-LD clauses 4.5.23 and 4.9) instead of
+  relationships (Linked Entity Retrieval or a query on linked entities, ETSI TS 104 175, clause 7.7) instead of
   reading one entity.
 - **History does not need extra entities.** The platform keeps the history of its entities, whether through the
   NGSI-LD temporal API or in its own historical database, so the changes of `homologationStatus` and of the other
   attributes can be queried there.
 - **A type is what an entity is, permanently.** Being homologated can be lost (suspended, withdrawn, expired), so it is
   an attribute, not a type such as `HomologatedAsset`. Types such as `DataIntegration` or `IntegrationProfile` would
-  name facets of the entity: multi-typing is not a way to attach attributes, it replaces subtyping (clause 4.16).
+  name facets of the entity: multi-typing is not a way to attach attributes, it replaces subtyping (clause 5.2.3).
 
 When splitting does pay off: if a platform shares one product sheet with other platforms, or needs several
 homologations or integrations of the same variant alive at the same time. Then `AssetModel` can be a separate entity
