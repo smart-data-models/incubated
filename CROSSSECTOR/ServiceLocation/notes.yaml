@@ -1,0 +1,14 @@
+notesPrevious: |
+  Data models to locate the services of a platform, for any sector. Any datum raises two different questions, usually asked by different people:
+
+  - Where is the asset or device that delivers the service located? It is the operational question of whoever installs, inspects or replaces it, and ServicePoint answers it. The point is identified by a Plus Code, that of its position or, if it is an area, that of its access, because what matters is being able to reach it and find the device.
+  - Where does the datum come from? It is the business question of whoever analyses or manages a service, and ServiceZone answers it. The zone is the feature of interest of the measurement, in the terms of W3C SOSA: the stretch of street whose traffic is counted, the catchment whose rainfall is measured or the square whose occupancy is monitored.
+
+  A device at one point can measure several sites, and several devices at different points can measure the same site, so the two are separate entities. Devices are replaced and the point remains; the observation series of a site keep referring to its zone whatever device produces them, so the history of the site is kept across replacements (data stitching).
+
+  Smart Data Models already says where a datum comes from in three ways: with a domain relationship, such as refPointOfInterest or refRoadSegment; with the location of the observation alone, as in WeatherObserved; or by storing the value in the site itself, as in ParkingSpot.status. ServiceZone adds a fourth way, valid for any domain, and replaces none of them: existing relationships keep their meaning and series keep their location, so current data and applications keep working.
+
+  The observation series refer to the zone with refServiceZone. This attribute, CountingLine and ZoneOccupancyObserved are proposed separately for dataModel.Transportation; other observation models can carry refServiceZone as an additional NGSI-LD attribute.
+
+  Purpose, usage, rules and design rationale of each model: [ServicePoint](ServicePoint/resources/USAGE.md) and [ServiceZone](ServiceZone/resources/USAGE.md). Twenty worked examples, one per situation: [EXAMPLES.md](ServiceZone/resources/EXAMPLES.md).
+notesEnd: ""

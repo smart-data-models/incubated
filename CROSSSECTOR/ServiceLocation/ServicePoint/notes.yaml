@@ -1,0 +1,18 @@
+notesHeader: |
+  ServicePoint answers where the physical asset or device that delivers a service is located: the place an operator goes to install, inspect or replace it, such as the base of a streetlight, a rooftop or the depot of a vehicle. ServiceZone, in the same subject, answers where the data comes from. Both are generic and serve any service.
+
+  ![A streetlight with a camera: the point is the base of the pole, the zone is the crossing whose pedestrians are counted](../resources/concepts.png)
+
+  Every installed piece is reached from a service point: directly, in ServicePoint.hasDevice for devices and ServicePoint.hasAsset for other assets such as a streetlight or a waste container, or, if it moves with an asset, through that asset, as with the filling sensor of a container or the camera of a vehicle (Vehicle.refDevice). A mobile asset is at the point of its base. The data of a site never goes to the point: it goes in a series that refers to the zone of the site, also when the site coincides with the point.
+
+  Purpose, usage and design rationale: [USAGE.md](../resources/USAGE.md). What to write in each situation, with twenty worked examples: [EXAMPLES.md](../../ServiceZone/resources/EXAMPLES.md).
+notesMiddle: |
+  - Identifier: urn:ngsi-ld:ServicePoint:{PlusCode}, with the Plus Code of the position of the point or, when the point is an area, of its main access. It does not change if the location is redefined. If there are points on several floors at the same place, levelIndex tells them apart and is appended to the identifier after a colon.
+  - Location: a Point in WGS 84 coordinates, the position or, for an area, preferably its access. It can be the Polygon of the area when its extent has to be known. The point is flat: the height belongs to each asset.
+  - History: the temporal history of hasDevice and hasAsset tells what the point has hosted and when. Write them with a partial attribute update, so that the history keeps every change.
+  - Status: planned, active or inactive. A point is never deleted: it becomes inactive. A point proposed by whoever installs a device stays planned until the staff that manages the space activates it, and devices are only installed at active points.
+  - Access: three optional attributes, openingHoursSpecification, accessRequirement and accessInstruction, tell an operator how to reach the device.
+notesFooter: |
+  Correspondence with ontologies, approximate: ServicePoint is close to sosa:Platform, because it keeps its identity when its devices change, and to saref4city:Facility. ServicePoint.hasDevice and ServicePoint.hasAsset correspond to sosa:hosts. Each device in the history of hasDevice, with its dates, is an ssn:Deployment (s4agri:Deployment in SAREF4AGRI, Deployment in ISO 19156), whose platform is the point or, for a device that moves with an asset, that asset.
+notesReadme: |
+  Place where the assets and devices that deliver a service are installed, identified by a Plus Code, with the history of the devices and assets it has hosted. Purpose, usage and design rationale: [USAGE.md](resources/USAGE.md). Worked examples: [EXAMPLES.md](../ServiceZone/resources/EXAMPLES.md).
