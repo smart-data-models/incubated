@@ -1,0 +1,67 @@
+{
+  "id": "urn:ngsi-ld:AssetModel:ExampleCo:EM3:v1",
+  "type": "AssetModel",
+  "name": "EM3 energy meter firmware 5",
+  "homologationStatus": "active",
+  "homologatedBy": "urn:ngsi-ld:Organization:ExampleLab",
+  "dateHomologated": "2025-11-20T00:00:00Z",
+  "homologationReport": "https://example.org/homologation/2025-052/report.pdf",
+  "supportedFirmware": [
+    "5.2"
+  ],
+  "serviceCategory": [
+    "energy"
+  ],
+  "dataMapping": {
+    "source": {
+      "protocol": "modbus+tcp",
+      "interaction": "poll",
+      "contentType": "application/octet-stream",
+      "timestamp": {
+        "source": "reception"
+      }
+    },
+    "mappings": [
+      {
+        "selector": {
+          "type": "modbus",
+          "modv:entity": "HoldingRegister",
+          "modv:address": 40001,
+          "modv:type": "xsd:float"
+        },
+        "target": {
+          "entityType": "ACMeasurement",
+          "attribute": "totalActivePower",
+          "unitCode": "KWT"
+        },
+        "sourceUnit": "KWT",
+        "decimals": 3
+      },
+      {
+        "selector": {
+          "type": "modbus",
+          "modv:entity": "HoldingRegister",
+          "modv:address": 40003,
+          "modv:type": "xsd:unsignedInt"
+        },
+        "target": {
+          "entityType": "ACMeasurement",
+          "attribute": "totalActiveEnergyImport",
+          "unitCode": "KWH"
+        },
+        "sourceUnit": "WHR",
+        "scale": 0.001
+      }
+    ]
+  },
+  "measurementRange": [
+    {
+      "attribute": "totalActivePower",
+      "minimum": 0,
+      "maximum": 100,
+      "unitCode": "KWT"
+    }
+  ],
+  "reportingPeriodMin": 60,
+  "reportingPeriodMax": 300
+}
