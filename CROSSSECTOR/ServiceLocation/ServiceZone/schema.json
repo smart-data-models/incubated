@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schemaVersion": "0.0.1",
+  "$id": "https://smart-data-models.github.io/dataModel.ServiceLocation/ServiceZone/schema.json",
+  "title": "Smart Data Models - ServiceLocation / ServiceZone",
+  "description": "Site that the data of a service is about, its feature of interest in the terms of W3C SOSA: the stretch of sidewalk whose pedestrians are counted, the catchment whose rainfall is measured or the square whose occupancy is monitored. It answers where the data comes from, not where the device is installed, which is the ServicePoint. Observation series refer to it with refServiceZone, so all the series of a site share it, whatever device or technology produces them. Its location is a flat Polygon in WGS 84 coordinates, or a MultiPolygon only when a single datum is about a site made of separate parts. Its geometry never changes and determines its identifier, urn:ngsi-ld:ServiceZone:{hash}, where the hash is the first 16 hexadecimal characters of the SHA-256 of the normalized geometry and, if it has one, of its levelIndex: the same geometry always yields the same zone, and a different geometry is a new zone. A zone belongs to its site and not to a service, so several services may use it. The area that an asset serves, such as the area lit by a streetlight, is not a zone but the operationSpace of the asset.",
+  "modelTags": "ServiceLocation",
+  "derivedFrom": "",
+  "license": "https://smart-data-models.github.io/dataModel.ServiceLocation/ServiceZone/LICENSE.md",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+    },
+    {
+      "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/Location-Commons"
+    },
+    {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "ServiceZone"
+          ],
+          "description": "Property. NGSI Entity type. It has to be ServiceZone"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "active",
+            "inactive"
+          ],
+          "description": "Property. Model:'https://schema.org/Text'. Enum:'planned, active, inactive'. Lifecycle status of the zone. A zone is never deleted, so that the series that refer to it keep their meaning: when no service needs data about the site any more, or the site is redefined, it becomes inactive. A zone that a device brings already configured enters as planned until the manager of the service validates it"
+        },
+        "levelIndex": {
+          "type": "number",
+          "description": "Property. Model:'https://schema.org/Number'. Level of the zone, only for sites that are stacked on top of each other, such as the floors of a building, as level_index in GTFS: 0 at street level, positive above and negative below. It is an index, not the name of the floor, and it is part of the identity of the zone, so it never changes"
+        },
+        "accessRequirement": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Property. Something that has to be arranged before entering the site"
+          },
+          "description": "Property. Model:'https://schema.org/Text'. What has to be arranged before entering the site, for whoever has to go to it, such as to attend an alert or to check a count. It is independent of the access to the device, which is that of its ServicePoint. Same common values as in ServicePoint: key, permit, escort, ladder, liftingPlatform, crane, laneClosure, roadClosure, workAtHeightCertification and confinedSpaceCertification. Other values may be used when none of these fits"
+        },
+        "accessInstruction": {
+          "type": "string",
+          "description": "Property. Model:'https://schema.org/Text'. Free-text instructions to enter the site, such as which gate to use or whom to call"
+        },
+        "openingHoursSpecification": {
+          "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/DateTime-Commons/properties/openingHoursSpecification"
+        }
+      }
+    }
+  ],
+  "required": [
+    "id",
+    "type",
+    "location",
+    "status"
+  ]
+}

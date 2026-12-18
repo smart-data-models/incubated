@@ -1,0 +1,25 @@
+notesHeader: |
+  ServiceZone answers where the data comes from: it is the feature of interest of the observations of a site, referenced from the entity of each observation series with its refServiceZone. ServicePoint, in the same subject, answers where the device is installed. Both are generic and serve any service.
+
+  ![With only a location, a geographic query misses series or brings those of other sites; with the zone, the answer is exact](../resources/same-site.png)
+
+  The data of a site is not a geometry inside each series but an entity, because only an entity makes the answers exact: all the series of a site refer to the same identifier, whatever device or technology produces them, and nobody has to compare polygons to group them. The rules of use:
+
+  - Each series has a single feature of interest: a site, a line or the asset itself.
+  - The data of an asset goes in the asset, or in the record that Smart Data Models links to it; the data of a site, in a series that refers to its zone.
+  - The data of a site carries its zone, also when the site coincides with the point.
+  - The zone is defined by the business, with a geometry that never changes. If there is no data about a site, its zone is not needed.
+  - What does not change can be copied, such as the location of the zone in the location of the series; what changes, such as its name or its status, is referenced.
+
+  Purpose, usage, rules and design rationale: [USAGE.md](../resources/USAGE.md). What to write in each situation, with twenty worked examples: [EXAMPLES.md](../resources/EXAMPLES.md).
+notesMiddle: |
+  - Identifier: urn:ngsi-ld:ServiceZone:{hash}, where the hash is the first 16 hexadecimal characters of the SHA-256 of the normalized geometry and, if it has one, of its levelIndex. The same geometry always yields the same zone, and a different geometry is a new zone; the normalization is described in the usage note.
+  - Location: a flat Polygon in WGS 84 coordinates, or a MultiPolygon only when a single datum is about a site made of separate parts. If each part has its own data, each part is a zone.
+  - Levels: levelIndex, part of the identity of the zone, tells apart sites stacked on top of each other, such as the floors of a building.
+  - Status: planned, active or inactive. A zone is never deleted, so that the series that refer to it keep their meaning. A zone that a device brings already configured enters as planned until the manager of the service validates it.
+  - Access: the same three optional attributes as the service point (openingHoursSpecification, accessRequirement and accessInstruction), for whoever has to go to the site, independent of the access to the device.
+  - The area that an asset serves, such as the area lit by a streetlight, is not a zone but the operationSpace of the asset, and what a device sees is its observationSpace, usually larger than the site it measures.
+notesFooter: |
+  ServiceZone is a kind of the Zone defined, without attributes, in the NGSI-LD information model (ETSI TS 104 178). It corresponds to sosa:FeatureOfInterest and saref:FeatureOfInterest, and refServiceZone to sosa:hasFeatureOfInterest. ServiceZone.location corresponds to geo:hasGeometry in OGC GeoSPARQL.
+notesReadme: |
+  Site that the data of a service is about, referenced from each observation series, with an identifier derived from its geometry. Purpose, usage and design rationale: [USAGE.md](resources/USAGE.md). Worked examples: [EXAMPLES.md](resources/EXAMPLES.md).

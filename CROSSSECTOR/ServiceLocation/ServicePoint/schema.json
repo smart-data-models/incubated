@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schemaVersion": "0.0.1",
+  "$id": "https://smart-data-models.github.io/dataModel.ServiceLocation/ServicePoint/schema.json",
+  "title": "Smart Data Models - ServiceLocation / ServicePoint",
+  "description": "Place where the physical assets or devices that deliver a service are located: the place an operator goes to install, inspect or replace them, such as the base of a streetlight, a rooftop or the depot of a vehicle. It answers where the asset or device is, not where its data comes from, which is the ServiceZone referenced by each observation series. Its identifier, urn:ngsi-ld:ServicePoint:{PlusCode}, is built from the Plus Code (Open Location Code) of its position when it is a single place, the most common case, or of its main access when it is an area, so that it does not change if the area is redefined; if the point has a level, a colon and its levelIndex are appended. Its location is that position or, for an area, preferably its access, and it can be the polygon of the area when its extent has to be known. Devices are replaced and the point remains: the temporal history of hasDevice tells which devices it has hosted and when.",
+  "modelTags": "ServiceLocation",
+  "derivedFrom": "",
+  "license": "https://smart-data-models.github.io/dataModel.ServiceLocation/ServicePoint/LICENSE.md",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+    },
+    {
+      "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/Location-Commons"
+    },
+    {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "ServicePoint"
+          ],
+          "description": "Property. NGSI Entity type. It has to be ServicePoint"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "active",
+            "inactive"
+          ],
+          "description": "Property. Model:'https://schema.org/Text'. Enum:'planned, active, inactive'. Lifecycle status of the point. A point is never deleted, so that the history of its devices is kept: when it is no longer used it becomes inactive. A point proposed by whoever installs a device stays planned until the staff that manages the space activates it, and devices are only installed at active points"
+        },
+        "hasDevice": {
+          "type": "array",
+          "items": {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/EntityIdentifierType"
+          },
+          "uniqueItems": true,
+          "description": "Relationship. Model:'https://schema.org/URL'. Devices installed at the point. Every device installed at the place goes here, also when it is mounted on a fixed asset, such as a camera on a streetlight. A device that moves with an asset, such as a camera on a vehicle, is reached through the refDevice of that asset. The temporal history of this relationship tells which devices the point has hosted and during which intervals. A device with pieces at several points, such as an open-path analyser with its reflector on another facade, is listed at each of them, and each point says in its description which piece it has"
+        },
+        "hasAsset": {
+          "type": "array",
+          "items": {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/EntityIdentifierType"
+          },
+          "uniqueItems": true,
+          "description": "Relationship. Model:'https://schema.org/URL'. Assets other than devices installed at the point, such as a streetlight, a waste container or a bench, or assets that have their base there, such as the vehicles of a depot; devices go in hasDevice. A device that moves with an asset, such as the filling sensor of a container or the camera of a vehicle, is reached through the asset, with its refDevice, so moving the container only changes this relationship. The temporal history of this relationship tells which assets the point has had and during which intervals"
+        },
+        "accessRequirement": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Property. Something that has to be arranged before going to the point"
+          },
+          "description": "Property. Model:'https://schema.org/Text'. What has to be arranged before going to the point: credentials, equipment, traffic measures or qualifications of the staff. Common values: key, permit, escort, ladder, liftingPlatform, crane, laneClosure, roadClosure, workAtHeightCertification and confinedSpaceCertification. Other values may be used when none of these fits"
+        },
+        "accessInstruction": {
+          "type": "string",
+          "description": "Property. Model:'https://schema.org/Text'. Free-text instructions to reach the point and its devices, such as where the key is kept or whom to ask at the entrance"
+        },
+        "levelIndex": {
+          "type": "number",
+          "description": "Property. Model:'https://schema.org/Number'. Level of the point, only when there are points on several floors at the same place, as level_index in GTFS: 0 at street level, positive above and negative below. It is an index, not the name of the floor, and it is part of the identifier of the point, so it never changes"
+        },
+        "openingHoursSpecification": {
+          "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/DateTime-Commons/properties/openingHoursSpecification"
+        }
+      }
+    }
+  ],
+  "required": [
+    "id",
+    "type",
+    "location",
+    "status"
+  ]
+}
