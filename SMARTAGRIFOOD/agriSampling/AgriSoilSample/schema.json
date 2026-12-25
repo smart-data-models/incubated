@@ -95,55 +95,55 @@
         },
         "sand": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Sand content of the fine earth, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Sand content of the fine earth, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "silt": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Silt content of the fine earth, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Silt content of the fine earth, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "clay": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Clay content of the fine earth, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Clay content of the fine earth, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "organicCarbon": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Organic carbon content by mass, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Organic carbon content by mass, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "organicMatter": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Organic matter content by mass, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Organic matter content by mass, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "totalNitrogen": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Total nitrogen content by mass, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Total nitrogen content by mass, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "carbonates": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Total carbonates content by mass, as calcium carbonate equivalent, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Total carbonates content by mass, as calcium carbonate equivalent, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "activeLime": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Active lime content by mass, as calcium carbonate equivalent, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Active lime content by mass, as calcium carbonate equivalent, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
         "coarseFragments": {
           "type": "number",
-          "description": "Property. Model:'https://schema.org/Number'. Volume of coarse fragments larger than 2 mm, as a fraction between 0 and 1",
+          "description": "Property. Model:'https://schema.org/Number'. Units:'1'. Volume of coarse fragments larger than 2 mm, as a fraction between 0 and 1",
           "minimum": 0,
           "maximum": 1
         },
@@ -158,7 +158,7 @@
           "description": "Property. Model:'https://schema.org/Number'. Units:'dS/m'. Electrical conductivity of the soil extract",
           "minimum": 0
         },
-        "cec": {
+        "cationExchangeCapacity": {
           "type": "number",
           "description": "Property. Model:'https://schema.org/Number'. Units:'cmol(+)/kg'. Cation exchange capacity of the soil",
           "minimum": 0
@@ -261,28 +261,12 @@
     "depthFrom",
     "depthTo"
   ],
-  "not": {
-    "anyOf": [
-      {
-        "required": [
-          "phosphorusAvailable"
-        ],
-        "not": {
-          "required": [
-            "phosphorusMethod"
-          ]
-        }
-      },
-      {
-        "required": [
-          "potassiumExchangeable"
-        ],
-        "not": {
-          "required": [
-            "potassiumMethod"
-          ]
-        }
-      }
+  "dependentRequired": {
+    "phosphorusAvailable": [
+      "phosphorusMethod"
+    ],
+    "potassiumExchangeable": [
+      "potassiumMethod"
     ]
   }
 }
