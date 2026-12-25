@@ -1,0 +1,14 @@
+notesPrevious: |
+  Data models to locate the services of a platform, for any sector. Any datum raises two different questions, usually asked by different people:
+
+  - Where is the asset or device that delivers the service installed? It is the operational question of whoever installs, inspects or replaces it, and ServicePoint answers it. Its identifier is chosen by the platform and never changes; the S2 cell of its position, or of its access if it is an area, is recommended.
+  - Which site is the datum about? It is the business question of whoever analyses or manages a service, and ServiceZone answers it. The zone is the feature of interest of the measurement, in the terms of W3C SOSA: the stretch of street whose traffic is counted, the catchment whose rainfall is measured or the square whose occupancy is monitored.
+
+  A device at one point can measure several sites, and several devices at different points can measure the same site, so the two are separate entities. Devices are replaced and the point remains; the observation series of a site keep referring to its zone whatever device produces them, so the history of the site is kept across replacements (data stitching).
+
+  Smart Data Models already says which site a datum is about in three ways: with a domain relationship, such as refPointOfInterest or refRoadSegment; with the location of the observation alone, as in WeatherObserved; or by storing the value in the site itself, as in ParkingSpot.status. ServiceZone adds a fourth way, valid for any domain, and replaces none of them: existing relationships keep their meaning and existing series keep their location, so current data and applications keep working.
+
+  The observation series refer to the zone with refServiceZone, the optional attribute that this proposal adds to them. While a model does not define it, its series carry it as an additional NGSI-LD attribute. CountingLine and ZoneOccupancyObserved, used in the examples, are proposed separately.
+
+  What the two models are, how they work together, the rules and the table of cases: [OVERVIEW.md](ServiceZone/resources/OVERVIEW.md). How to write each one: [ServicePoint](ServicePoint/resources/USAGE.md) and [ServiceZone](ServiceZone/resources/USAGE.md). Twenty-one worked examples, one per situation: [EXAMPLES.md](ServiceZone/resources/EXAMPLES.md).
+notesEnd: ""
