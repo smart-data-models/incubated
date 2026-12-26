@@ -1,0 +1,113 @@
+{
+  "id": "urn:ngsi-ld:AssetModel:ExampleCo:TH100:v2",
+  "type": [
+    "DeviceModel",
+    "AssetModel"
+  ],
+  "brandName": "TH100",
+  "modelName": "TH100",
+  "manufacturerName": "ExampleCo",
+  "category": [
+    "sensor"
+  ],
+  "controlledProperty": [
+    "temperature",
+    "humidity"
+  ],
+  "name": "TH100 firmware 3",
+  "homologationStatus": "active",
+  "dateHomologated": "2025-02-18T00:00:00Z",
+  "homologatedBy": "urn:ngsi-ld:Organization:ExampleLab",
+  "homologationReport": "https://example.org/homologation/2025-017/report.pdf",
+  "supportedFirmware": [
+    "3.0.0",
+    "3.0.1"
+  ],
+  "serviceCategory": [
+    "environment"
+  ],
+  "refPreviousVersion": "urn:ngsi-ld:AssetModel:ExampleCo:TH100:v1",
+  "dataMapping": {
+    "source": {
+      "protocol": "mqtt",
+      "interaction": "push",
+      "contentType": "application/json",
+      "timestamp": {
+        "selector": {
+          "type": "jsonpath",
+          "expr": "$.ts"
+        },
+        "format": "iso8601"
+      }
+    },
+    "mappings": [
+      {
+        "selector": {
+          "type": "jsonpath",
+          "expr": "$.t"
+        },
+        "target": {
+          "entityType": "WeatherObserved",
+          "attribute": "temperature",
+          "unitCode": "CEL",
+          "valueType": "number"
+        },
+        "sourceUnit": "CEL"
+      },
+      {
+        "selector": {
+          "type": "jsonpath",
+          "expr": "$.h"
+        },
+        "target": {
+          "entityType": "WeatherObserved",
+          "attribute": "relativeHumidity",
+          "unitCode": "C62",
+          "valueType": "number"
+        },
+        "sourceUnit": "P1",
+        "scale": 0.01
+      },
+      {
+        "selector": {
+          "type": "jsonpath",
+          "expr": "$.status"
+        },
+        "target": {
+          "entityType": "Device",
+          "attribute": "deviceState",
+          "valueType": "string"
+        },
+        "valueMap": [
+          {
+            "sourceValue": "OK",
+            "targetValue": "ok"
+          },
+          {
+            "sourceValue": "ERR",
+            "targetValue": "error"
+          }
+        ]
+      }
+    ]
+  },
+  "measurementRange": [
+    {
+      "attribute": "temperature",
+      "minimum": -40,
+      "maximum": 85,
+      "unitCode": "CEL"
+    },
+    {
+      "attribute": "relativeHumidity",
+      "minimum": 0,
+      "maximum": 1,
+      "unitCode": "C62"
+    }
+  ],
+  "reportingPeriodMin": 300,
+  "reportingPeriodMax": 900,
+  "@context": [
+    "https://smartdatamodels.org/context.jsonld"
+  ]
+}
