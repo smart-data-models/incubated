@@ -1,0 +1,8 @@
+notesHeader: |
+  AgriManagementZone covers zones that are drawn by hand (for example the blocks of an experimental design) and zones derived by a method (vegetation index clustering, terrain, topographic wetness, soil survey, yield map). The method is stated in zoningMethod instead of using one entity type per method. Use a management zone, not a sub-parcel (AgriParcel with hasAgriParcelParent), for a partition of a parcel that is drawn or computed for sampling or variable-rate application and belongs to one zoning run; a sub-parcel is a parcel in its own right, with its own crops and records.
+notesMiddle: |
+  All the zones of one zoning run share zoningRunId; a new run replaces the previous one. A dose or prescription rate is not a property of the zone: it belongs to the prescription or operation that uses the zone.
+notesFooter: |
+  Samples (AgriSoilSample, AgriPlantSample) refer to a zone with hasAgriManagementZone.
+notesReadme: |
+  Zone inside an agricultural parcel, drawn or derived, used for per-zone sampling and variable-rate application.
