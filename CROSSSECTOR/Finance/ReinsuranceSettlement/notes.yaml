@@ -1,0 +1,90 @@
+name: ReinsuranceSettlement
+subject: Finance
+sector: CROSSSECTOR
+status: incubated
+proposedBy:
+  organization: Chayus Holdings GmbH
+  product: Raetia
+  url: https://raetia.swiss
+  contact: developer@chayus.com
+contributionContext: >
+  Part of a Supply Chain + Trust + Finance data-model set contributed
+  from the Raetia product (https://raetia.swiss) with the intent to
+  adopt them within the FIWARE Data Space Connector (DSC) stack. A
+  live NGSI-LD broker instance is available at
+  https://broker.raetia.swiss for reviewer inspection and round-trip
+  verification.
+
+description: >
+  A settlement message between a ceding insurer (cedent) and a
+  reinsurer covering the net cash leg of a reinsurance treaty for a
+  given accounting period. Modelled as a first-class NGSI-LD entity so
+  it can be stored in a context broker, attested by one or more
+  RaetiaSignature entities (cedent, reinsurer, broker), and routed
+  over a FIWARE Data Space Connector. Both counterparties and the
+  broker are identified by GLEIF-issued LEIs.
+
+  The entity carries only the settlement decision and its cash leg -
+  the underlying bordereau (detailed premium and claim lists) stays
+  with the cedent and is referenced by bordereauReference.
+
+scope: >
+  Treaty and facultative reinsurance settlements. Covers proportional
+  (quota-share, surplus) and non-proportional (XL, stop-loss)
+  structures via treatyType, without reproducing ACORD or Solvency II
+  taxonomies in full. Not intended to model the treaty terms themselves
+  or the underlying bordereaux.
+
+useCases:
+  - name: Quarterly treaty settlement
+    summary: >
+      A cedent publishes a ReinsuranceSettlement at period end. The
+      reinsurer counter-signs it; both signatures anchor to the
+      parties' LEIs so any downstream auditor can verify without a
+      bilateral key exchange.
+  - name: Broker-intermediated settlement
+    summary: >
+      A reinsurance broker produces the net settlement, both treaty
+      counterparties agree and sign, and the broker records a third
+      RaetiaSignature. Payment systems act only on the FullyAgreed
+      status.
+  - name: Dispute resolution
+    summary: >
+      When the cedent and reinsurer disagree, settlementStatus moves
+      to Disputed. A revised ReinsuranceSettlement supersedes the
+      earlier one, with a RaetiaSignature chain that lets an arbitrator
+      walk the entire exchange.
+  - name: Regulatory reporting
+    summary: >
+      A supervisor queries the broker for all ReinsuranceSettlement
+      entities touching a specific cedentLei within a period and
+      cross-checks net cash flows against Solvency II QRT filings.
+  - name: FIWARE Data Space Connector
+    summary: >
+      Inside an insurance data space, cedent, reinsurer and broker all
+      write to a shared broker. The policy engine restricts visibility
+      of each settlement to its three parties while making aggregate
+      flows visible to the supervisor.
+
+designPrinciples:
+  - ReinsuranceSettlement carries no embedded signature. Attestation
+    lives in separate RaetiaSignature entities, which is essential in
+    reinsurance where both counterparties and the broker typically
+    sign.
+  - Both counterparties (and the broker, if present) are identified by
+    GLEIF LEI, with optional NGSI-LD Relationships to full Organization
+    entities.
+  - Only the cash leg is in-entity. The detailed bordereau stays with
+    the cedent and is referenced, not duplicated.
+  - treatyType is a short enum covering the structural families
+    (proportional, non-proportional, facultative) rather than
+    attempting to reproduce ACORD line granularity.
+
+relatedModels:
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/Trust/RaetiaSignature
+
+liveReference:
+  broker: https://broker.raetia.swiss
+  example: https://broker.raetia.swiss/ngsi-ld/v1/entities?type=ReinsuranceSettlement
+
+license: Apache-2.0
