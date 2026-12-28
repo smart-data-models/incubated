@@ -1,0 +1,96 @@
+name: RaetiaSignature
+subject: Trust
+sector: CROSSSECTOR
+status: incubated
+proposedBy:
+  organization: Chayus Holdings GmbH
+  product: Raetia
+  url: https://raetia.swiss
+  contact: developer@chayus.com
+contributionContext: >
+  The data models are contributed as Supply Chain (Invoice, Shipment,
+  BatchRelease, ReinsuranceSettlement) and Trust (RaetiaSignature) from
+  the Raetia product (https://raetia.swiss), with the intent to adopt
+  them within the FIWARE Data Space Connector (DSC) stack. Raetia runs
+  an NGSI-LD context broker publicly at https://broker.raetia.swiss
+  where RaetiaSignature instances can be fetched and re-verified.
+
+description: >
+  RaetiaSignature is a standalone NGSI-LD entity that carries a
+  cryptographic signature over another NGSI-LD entity. It decouples the
+  signed object from its signature so that (a) multiple signers can
+  attest the same subject, (b) signatures can be added after the fact,
+  (c) revocation and counter-signatures can be modelled as further
+  entities, and (d) a broker can route signatures over standard NGSI-LD
+  subscriptions without any custom embedding rule.
+
+  The signer is identified by a GLEIF-issued LEI (ISO 17442). The
+  signature itself is produced over the RFC 8785 JCS canonicalisation
+  of the subject entity, so any consumer with the subject and the
+  signer's public key can re-verify independently of Raetia.
+
+scope: >
+  Cross-sector attestation of any NGSI-LD entity. The model deliberately
+  does not restrict the subject type, so it can carry signatures for
+  Supply Chain entities (Invoice, Shipment, BatchRelease), Smart City
+  entities (AirQualityObserved, WeatherObserved), Smart Agri entities
+  (AnimalCondition, Crop), or any future SDM.
+
+useCases:
+  - name: Pharma batch release
+    summary: >
+      A QP (Qualified Person) at a pharmaceutical manufacturer signs a
+      BatchRelease entity. Downstream wholesalers verify the signature
+      against the manufacturer's LEI before accepting the batch into
+      inventory.
+  - name: Reinsurance settlement
+    summary: >
+      A reinsurer signs a ReinsuranceSettlement entity carrying the
+      agreed loss attribution. The ceding insurer's accounting system
+      re-verifies the signature before posting the cash leg.
+  - name: Cross-border invoice attestation
+    summary: >
+      A supplier signs an Invoice entity, carrying its LEI and the
+      invoice's canonical hash. The buyer, its bank and the tax
+      authority each re-verify the same bytes.
+  - name: Public-sector data attestation
+    summary: >
+      A cantonal office signs sensor readings or statistics records
+      before publishing them on an open-data portal. Downstream
+      analytics pipelines re-verify the signature against the office's
+      LEI.
+  - name: IoT provenance
+    summary: >
+      A gateway signs the NGSI-LD observation stream it emits.
+      Subscribers to the broker filter signatures by signerLei before
+      acting on measurements.
+  - name: FIWARE DSC participant attestation
+    summary: >
+      Inside a FIWARE data space, each participant's connector attaches
+      a RaetiaSignature to every entity it publishes. The data space's
+      policy engine enforces that only LEI-verified publishers may
+      reach specific topics.
+
+designPrinciples:
+  - RaetiaSignature is a first-class NGSI-LD entity, not a property
+    embedded in the subject.
+  - The signature covers the RFC 8785 JCS canonicalisation of the
+    subject so that whitespace, key order and number formatting do
+    not affect verification.
+  - The signer identity is a GLEIF LEI, bringing an external, publicly
+    resolvable registry rather than platform-specific identifiers.
+  - The model carries a hash chain (eventHashHex, prevHashHex, eventSeq)
+    so that a signer's signatures form a tamper-evident sequence an
+    auditor can walk independently of the broker.
+  - No wrapper APIs. Any NGSI-LD-compliant broker can store, query and
+    subscribe to RaetiaSignature instances with its standard endpoints.
+
+relatedModels:
+  - https://github.com/smart-data-models/dataModel.OrganizationCommons
+  - https://schema.org/Organization
+
+liveReference:
+  broker: https://broker.raetia.swiss
+  example: https://broker.raetia.swiss/ngsi-ld/v1/entities?type=RaetiaSignature
+
+license: Apache-2.0
