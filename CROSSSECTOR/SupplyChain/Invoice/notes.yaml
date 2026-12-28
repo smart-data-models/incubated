@@ -1,0 +1,86 @@
+name: Invoice
+subject: SupplyChain
+sector: CROSSSECTOR
+status: incubated
+proposedBy:
+  organization: Chayus Holdings GmbH
+  product: Raetia
+  url: https://raetia.swiss
+  contact: developer@chayus.com
+contributionContext: >
+  Part of a Supply Chain + Trust data-model set contributed from the
+  Raetia product (https://raetia.swiss) with the intent to adopt them
+  within the FIWARE Data Space Connector (DSC) stack. A live NGSI-LD
+  broker instance is available at https://broker.raetia.swiss for
+  reviewer inspection and round-trip verification.
+
+description: >
+  A commercial invoice exchanged between two legal entities in a
+  supply-chain context, modelled as a first-class NGSI-LD entity so
+  that it can be stored in a context broker, attested with a
+  RaetiaSignature (CROSSSECTOR/Trust/RaetiaSignature), linked to a
+  Shipment entity, and routed over a FIWARE Data Space Connector.
+
+  Semantically aligned with schema.org/Invoice and UN/CEFACT Cross-
+  Industry Invoice (CII), with the key SDM-specific additions being
+  GLEIF LEI identifiers for both seller and buyer and NGSI-LD
+  Relationships to full Organization, Shipment and Signature entities.
+
+scope: >
+  Generic business-to-business commercial invoicing. Distinct from the
+  FHIR R4 Invoice modelled under SMARTHEALTH/HL7/FHIR-R4/Invoice,
+  which targets healthcare billing semantics.
+
+useCases:
+  - name: Cross-border B2B invoicing
+    summary: >
+      A Swiss supplier issues an Invoice to a German buyer. Both LEIs
+      travel with the entity, letting the buyer's AP system, the tax
+      authority and the clearing bank each resolve the counterparties
+      against GLEIF without a bilateral mapping.
+  - name: Pharma supply chain
+    summary: >
+      Lonza issues an invoice to Novartis for an API batch. The invoice
+      is paired with a BatchRelease entity (also signed) and a Shipment
+      entity, forming a tamper-evident chain of custody from release
+      through delivery to payment.
+  - name: FIWARE Data Space Connector
+    summary: >
+      Inside a FIWARE data space, each participant publishes signed
+      Invoice entities to the shared broker. The policy engine filters
+      visibility by sellerLei / buyerLei so that only the two
+      counterparties see the commercial terms.
+  - name: Reconciliation and audit
+    summary: >
+      An auditor queries the broker for all Invoice entities emitted by
+      a specific sellerLei within a period and re-verifies each
+      attached RaetiaSignature. No vendor API keys are needed; standard
+      NGSI-LD plus a GLEIF lookup suffices.
+  - name: E-invoicing interoperability
+    summary: >
+      An intermediary maps between UN/CEFACT CII, Peppol BIS Billing
+      and this SDM Invoice. The SDM form is the canonical NGSI-LD
+      representation inside the data space, with LEI as the anchor
+      identifier for both parties.
+
+designPrinciples:
+  - Invoice carries no embedded signature. Attestation lives in a
+    separate RaetiaSignature entity, which keeps Invoice simple and
+    allows multiple attestations (buyer acceptance, third-party audit).
+  - Both parties are identified by GLEIF LEI, with optional NGSI-LD
+    Relationships to full Organization entities for richer dereferencing.
+  - A Relationship to a Shipment entity captures the physical fulfilment
+    without duplicating logistic data in the invoice.
+  - Line items use the common schema.org vocabulary (sku, quantity,
+    unitPrice) to stay interoperable with existing accounting systems.
+
+relatedModels:
+  - https://schema.org/Invoice
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/Trust/RaetiaSignature
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/SupplyChain/Shipment
+
+liveReference:
+  broker: https://broker.raetia.swiss
+  example: https://broker.raetia.swiss/ngsi-ld/v1/entities?type=Invoice
+
+license: Apache-2.0
