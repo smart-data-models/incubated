@@ -1,0 +1,238 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$schemaVersion": "0.0.1",
+    "$id": "https://smart-data-models.github.io/incubated/CROSSSECTOR/SupplyChain/Shipment/schema.json",
+    "title": "Smart Data Models - Supply Chain Shipment",
+    "description": "A physical shipment of goods between two legal entities, modelled as an NGSI-LD entity so it can be stored in a context broker, linked to an Invoice, attested by a RaetiaSignature, and routed through a FIWARE Data Space Connector. Both the originating and receiving organisations are identified by GLEIF-issued LEIs (ISO 17442). Semantically aligned with schema.org/ParcelDelivery and GS1 EPCIS shipping semantics.",
+    "modelTags": "SupplyChain, Shipment, Logistics, GLEIF, FIWARE-DSC",
+    "$comment": "Shipment carries no embedded signature; attestation lives in a separate RaetiaSignature entity (CROSSSECTOR/Trust/RaetiaSignature). This keeps Shipment simple and allows multiple attestations (carrier handover, customs, consignee acceptance).",
+    "derivedFrom": "",
+    "license": "https://smart-data-models.github.io/dataModel.SupplyChain/Shipment/LICENSE.md",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+        },
+        {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/Location-Commons"
+        },
+        {
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "Property. NGSI entity type. It has to be Shipment.",
+                    "enum": [
+                        "Shipment"
+                    ]
+                },
+                "shipmentNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Property. Model:'https://schema.org/identifier'. Shipper-assigned human-readable shipment number, unique within the shipper's logistics system."
+                },
+                "trackingNumber": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Property. Model:'https://schema.org/trackingNumber'. Carrier-issued tracking number."
+                },
+                "trackingUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Property. Model:'https://schema.org/trackingUrl'. Carrier URL for live tracking of this shipment."
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "Created",
+                        "Picked",
+                        "InTransit",
+                        "CustomsHold",
+                        "OutForDelivery",
+                        "Delivered",
+                        "Returned",
+                        "Lost",
+                        "Damaged"
+                    ],
+                    "description": "Property. Model:'https://schema.org/OrderStatus'. Current shipment status."
+                },
+                "shippedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Property. Model:'https://schema.org/DateTime'. UTC timestamp when the shipment was dispatched from origin."
+                },
+                "estimatedDeliveryAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Property. Model:'https://schema.org/DateTime'. Current carrier ETA at destination (UTC)."
+                },
+                "deliveredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Property. Model:'https://schema.org/DateTime'. UTC timestamp when the shipment was accepted by the consignee."
+                },
+                "originLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Official legal name of the originating organisation (shipper)."
+                },
+                "originLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. GLEIF-issued Legal Entity Identifier of the shipper."
+                },
+                "originOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the shipper."
+                },
+                "originAddress": {
+                    "type": "object",
+                    "description": "Property. Model:'https://schema.org/PostalAddress'. Structured postal address at origin.",
+                    "properties": {
+                        "streetAddress": {"type": "string"},
+                        "postalCode": {"type": "string"},
+                        "addressLocality": {"type": "string"},
+                        "addressRegion": {"type": "string"},
+                        "addressCountry": {"type": "string", "description": "ISO 3166-1 alpha-2 code."}
+                    }
+                },
+                "destinationLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Official legal name of the receiving organisation (consignee)."
+                },
+                "destinationLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. GLEIF-issued Legal Entity Identifier of the consignee."
+                },
+                "destinationOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the consignee."
+                },
+                "destinationAddress": {
+                    "type": "object",
+                    "description": "Property. Model:'https://schema.org/PostalAddress'. Structured postal address at destination.",
+                    "properties": {
+                        "streetAddress": {"type": "string"},
+                        "postalCode": {"type": "string"},
+                        "addressLocality": {"type": "string"},
+                        "addressRegion": {"type": "string"},
+                        "addressCountry": {"type": "string", "description": "ISO 3166-1 alpha-2 code."}
+                    }
+                },
+                "carrierLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Official legal name of the logistics carrier."
+                },
+                "carrierLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. Optional GLEIF-issued Legal Entity Identifier of the carrier."
+                },
+                "invoiceReference": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to the Invoice entity (CROSSSECTOR/SupplyChain/Invoice) associated with this shipment."
+                },
+                "batchReleaseReference": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a BatchRelease entity (for pharma or regulated-goods flows)."
+                },
+                "totalWeightKg": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/weight'. Total gross weight of the shipment, in kilograms."
+                },
+                "temperatureControlled": {
+                    "type": "boolean",
+                    "description": "Property. True if the shipment requires cold-chain or thermally controlled handling."
+                },
+                "temperatureRangeC": {
+                    "type": "object",
+                    "description": "Property. Allowed temperature range during transport, in degrees Celsius.",
+                    "properties": {
+                        "min": {"type": "number"},
+                        "max": {"type": "number"}
+                    }
+                },
+                "lineItems": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Property. Items contained in the shipment.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "lineNumber": {"type": "integer", "minimum": 1},
+                            "description": {"type": "string"},
+                            "sku": {"type": "string"},
+                            "quantity": {"type": "number", "minimum": 0},
+                            "weightKg": {"type": "number", "minimum": 0}
+                        },
+                        "required": ["lineNumber", "description", "quantity"]
+                    }
+                }
+            }
+        }
+    ],
+    "required": [
+        "id",
+        "type",
+        "shipmentNumber",
+        "status",
+        "originLegalName",
+        "originLei",
+        "destinationLegalName",
+        "destinationLei",
+        "lineItems"
+    ]
+}
