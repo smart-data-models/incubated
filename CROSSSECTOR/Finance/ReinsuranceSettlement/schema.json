@@ -1,0 +1,198 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$schemaVersion": "0.0.1",
+    "$id": "https://smart-data-models.github.io/incubated/CROSSSECTOR/Finance/ReinsuranceSettlement/schema.json",
+    "title": "Smart Data Models - Reinsurance Settlement",
+    "description": "A settlement message between a ceding insurer (cedent) and a reinsurer covering the net cash leg of a reinsurance treaty for a given accounting period. Modelled as an NGSI-LD entity so that it can be stored in a context broker, attested by a RaetiaSignature, and routed over a FIWARE Data Space Connector. Both counterparties are identified by GLEIF-issued LEIs (ISO 17442). Semantically aligned with the data-model work done by ACORD and the EIOPA Solvency II reinsurance taxonomy, without reproducing those schemas in full.",
+    "modelTags": "Finance, Insurance, Reinsurance, Settlement, GLEIF, FIWARE-DSC",
+    "$comment": "ReinsuranceSettlement carries only the settlement decision and cash leg - the underlying claims, premiums and loss attribution stay in the cedent's and reinsurer's bordereaux and are referenced by bordereauReference. Attestation lives in a separate RaetiaSignature entity (CROSSSECTOR/Trust/RaetiaSignature).",
+    "derivedFrom": "",
+    "license": "https://smart-data-models.github.io/dataModel.Finance/ReinsuranceSettlement/LICENSE.md",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+        },
+        {
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "Property. NGSI entity type. It has to be ReinsuranceSettlement.",
+                    "enum": [
+                        "ReinsuranceSettlement"
+                    ]
+                },
+                "settlementNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Property. Model:'https://schema.org/identifier'. Reinsurer- or cedent-assigned human-readable settlement number."
+                },
+                "treatyNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Property. Model:'https://schema.org/identifier'. Reinsurance treaty or facultative contract identifier this settlement is drawn against."
+                },
+                "treatyType": {
+                    "type": "string",
+                    "enum": [
+                        "ProportionalQuotaShare",
+                        "ProportionalSurplus",
+                        "NonProportionalExcessOfLoss",
+                        "NonProportionalStopLoss",
+                        "Facultative"
+                    ],
+                    "description": "Property. Model:'https://schema.org/Text'. Structural type of the underlying treaty."
+                },
+                "accountingPeriodStart": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Property. Model:'https://schema.org/Date'. Start of the accounting period covered by this settlement (inclusive)."
+                },
+                "accountingPeriodEnd": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Property. Model:'https://schema.org/Date'. End of the accounting period covered by this settlement (inclusive)."
+                },
+                "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "description": "Property. Model:'https://schema.org/priceCurrency'. ISO 4217 three-letter currency code for all monetary amounts on this settlement."
+                },
+                "premiumAmount": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/MonetaryAmount'. Gross reinsurance premium ceded to the reinsurer for the period, in the settlement currency."
+                },
+                "commissionAmount": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/MonetaryAmount'. Ceding commission payable by the reinsurer to the cedent, in the settlement currency."
+                },
+                "lossAmount": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/MonetaryAmount'. Reinsurer's share of paid losses for the period, in the settlement currency."
+                },
+                "reserveAdjustment": {
+                    "type": "number",
+                    "description": "Property. Model:'https://schema.org/MonetaryAmount'. Movement in outstanding-loss reserves recognised in this settlement (can be negative), in the settlement currency."
+                },
+                "netSettlementAmount": {
+                    "type": "number",
+                    "description": "Property. Model:'https://schema.org/MonetaryAmount'. Net cash leg: positive means the cedent pays the reinsurer, negative means the reinsurer pays the cedent. In the settlement currency."
+                },
+                "paymentDirection": {
+                    "type": "string",
+                    "enum": [
+                        "CedentToReinsurer",
+                        "ReinsurerToCedent"
+                    ],
+                    "description": "Property. Model:'https://schema.org/Text'. Direction of the net cash leg, derived from the sign of netSettlementAmount."
+                },
+                "paymentDueDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Property. Model:'https://schema.org/Date'. Date by which the net settlement amount is due."
+                },
+                "settlementStatus": {
+                    "type": "string",
+                    "enum": [
+                        "Draft",
+                        "AgreedByCedent",
+                        "AgreedByReinsurer",
+                        "FullyAgreed",
+                        "Paid",
+                        "Disputed",
+                        "Cancelled"
+                    ],
+                    "description": "Property. Model:'https://schema.org/Text'. Current workflow status of the settlement."
+                },
+                "cedentLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Legal name of the ceding insurer."
+                },
+                "cedentLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. GLEIF-issued Legal Entity Identifier of the cedent."
+                },
+                "cedentOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the cedent."
+                },
+                "reinsurerLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Legal name of the reinsurer."
+                },
+                "reinsurerLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. GLEIF-issued Legal Entity Identifier of the reinsurer."
+                },
+                "reinsurerOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the reinsurer."
+                },
+                "brokerLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Legal name of the reinsurance broker, if intermediated."
+                },
+                "brokerLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. Optional GLEIF-issued Legal Entity Identifier of the broker."
+                },
+                "bordereauReference": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Property. Model:'https://schema.org/URL'. URL or URN of the detailed premium/claim bordereau supporting this settlement (typically a signed file or an entity on the cedent's side)."
+                }
+            }
+        }
+    ],
+    "required": [
+        "id",
+        "type",
+        "settlementNumber",
+        "treatyNumber",
+        "treatyType",
+        "accountingPeriodStart",
+        "accountingPeriodEnd",
+        "currency",
+        "netSettlementAmount",
+        "paymentDirection",
+        "settlementStatus",
+        "cedentLegalName",
+        "cedentLei",
+        "reinsurerLegalName",
+        "reinsurerLei"
+    ]
+}
