@@ -1,0 +1,213 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$schemaVersion": "0.0.1",
+    "$id": "https://smart-data-models.github.io/incubated/CROSSSECTOR/SupplyChain/Invoice/schema.json",
+    "title": "Smart Data Models - Supply Chain Invoice",
+    "description": "A commercial invoice exchanged between legal entities in a supply-chain context. Aligned with schema.org/Invoice and UN/CEFACT Cross-Industry Invoice (CII) semantics, scoped as an NGSI-LD entity so that it can be stored in a context broker, attested with a RaetiaSignature, and routed through a FIWARE Data Space Connector. Both parties are identified by GLEIF-issued LEIs (ISO 17442) to anchor the invoice in a publicly resolvable identity registry. Distinct from the FHIR R4 Invoice modelled under SMARTHEALTH.",
+    "modelTags": "SupplyChain, Invoice, GLEIF, FIWARE-DSC, Attestation",
+    "$comment": "Designed so that RaetiaSignature (CROSSSECTOR/Trust/RaetiaSignature) can attest an Invoice without any Invoice-side coupling: the signature lives in a separate entity and references the invoice through its subject Relationship.",
+    "derivedFrom": "",
+    "license": "https://smart-data-models.github.io/dataModel.SupplyChain/Invoice/LICENSE.md",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+        },
+        {
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "Property. NGSI entity type. It has to be Invoice.",
+                    "enum": [
+                        "Invoice"
+                    ]
+                },
+                "invoiceNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Property. Model:'https://schema.org/identifier'. The seller-assigned, human-readable invoice number. Unique within the seller's accounting system."
+                },
+                "issueDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Property. Model:'https://schema.org/Date'. The date the invoice was issued by the seller (ISO 8601 date)."
+                },
+                "dueDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Property. Model:'https://schema.org/Date'. The date on which payment is due (ISO 8601 date)."
+                },
+                "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "description": "Property. Model:'https://schema.org/priceCurrency'. ISO 4217 three-letter currency code (CHF, EUR, USD, ...)."
+                },
+                "totalPaymentDue": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/totalPaymentDue'. Total amount to be paid by the buyer, including taxes, in the invoice currency."
+                },
+                "totalNet": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/MonetaryAmount'. Subtotal excluding taxes, in the invoice currency."
+                },
+                "totalTax": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/MonetaryAmount'. Total tax amount, in the invoice currency."
+                },
+                "paymentStatus": {
+                    "type": "string",
+                    "enum": [
+                        "PaymentDue",
+                        "PaymentAutomaticallyApplied",
+                        "PaymentComplete",
+                        "PaymentPastDue",
+                        "PaymentDeclined"
+                    ],
+                    "description": "Property. Model:'https://schema.org/PaymentStatusType'. Current payment status of the invoice."
+                },
+                "sellerLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Official legal name of the invoice issuer (seller)."
+                },
+                "sellerLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. GLEIF-issued Legal Entity Identifier of the seller."
+                },
+                "sellerOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the seller."
+                },
+                "buyerLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Official legal name of the invoice recipient (buyer)."
+                },
+                "buyerLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. GLEIF-issued Legal Entity Identifier of the buyer."
+                },
+                "buyerOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the buyer."
+                },
+                "purchaseOrderNumber": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Property. Model:'https://schema.org/identifier'. The buyer's purchase order number this invoice fulfils."
+                },
+                "shipmentReference": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a Shipment entity (CROSSSECTOR/SupplyChain/Shipment) that fulfilled this invoice."
+                },
+                "lineItems": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Property. Model:'https://schema.org/itemListElement'. Ordered list of invoice lines.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "lineNumber": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Property. Position of this line within the invoice (1-based)."
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "Property. Human-readable description of the line item."
+                            },
+                            "sku": {
+                                "type": "string",
+                                "description": "Property. Seller's stock-keeping unit."
+                            },
+                            "quantity": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Property. Number of units."
+                            },
+                            "unitPrice": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Property. Unit price in the invoice currency."
+                            },
+                            "lineAmount": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Property. Line subtotal (unitPrice * quantity) in the invoice currency."
+                            },
+                            "taxRate": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1,
+                                "description": "Property. Tax rate applied to this line (fraction, e.g. 0.077 for 7.7% Swiss VAT)."
+                            }
+                        },
+                        "required": [
+                            "lineNumber",
+                            "description",
+                            "quantity",
+                            "unitPrice",
+                            "lineAmount"
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "required": [
+        "id",
+        "type",
+        "invoiceNumber",
+        "issueDate",
+        "currency",
+        "totalPaymentDue",
+        "sellerLegalName",
+        "sellerLei",
+        "buyerLegalName",
+        "buyerLei",
+        "lineItems"
+    ]
+}
