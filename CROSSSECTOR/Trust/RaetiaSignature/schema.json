@@ -1,0 +1,134 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$schemaVersion": "0.0.1",
+    "$id": "https://smart-data-models.github.io/incubated/CROSSSECTOR/Trust/RaetiaSignature/schema.json",
+    "title": "Smart Data Models - Raetia Signature",
+    "description": "A cryptographic signature attestation for any NGSI-LD entity, produced by the Raetia trust platform (https://raetia.swiss). The signer is identified by a GLEIF-issued LEI (ISO 17442); the signature is Ed25519 over the RFC 8785 JCS canonicalisation of the signed object. Any consumer can re-verify a RaetiaSignature given just the signed object and the signer's public key, with no Raetia-side dependency at verification time.",
+    "modelTags": "Trust, Signing, Identity, GLEIF, FIWARE-DSC",
+    "$comment": "RaetiaSignature is an NGSI-LD entity that attests another entity via the subject Relationship. The decoupled design supports multiple signatures per subject, late signing, revocation entities and independent publish/subscribe on a context broker. See notes.yaml for the full rationale.",
+    "derivedFrom": "",
+    "license": "https://smart-data-models.github.io/dataModel.Trust/RaetiaSignature/LICENSE.md",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+        },
+        {
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "Property. NGSI entity type. It has to be RaetiaSignature.",
+                    "enum": [
+                        "RaetiaSignature"
+                    ]
+                },
+                "subject": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. The NGSI-LD entity this signature attests. Typically another SDM model instance (Invoice, Shipment, AirQualityObserved, ...)."
+                },
+                "algorithm": {
+                    "type": "string",
+                    "enum": [
+                        "Ed25519",
+                        "ECDSA-P256-SHA256",
+                        "RSA-PSS-SHA256"
+                    ],
+                    "description": "Property. Model:'https://schema.org/Text'. The cryptographic signature algorithm. Ed25519 is the Raetia default."
+                },
+                "signatureValue": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "description": "Property. Model:'https://schema.org/Text'. Base64-encoded signature bytes over the canonicalised subject."
+                },
+                "canonicalization": {
+                    "type": "string",
+                    "enum": [
+                        "RFC8785-JCS",
+                        "none"
+                    ],
+                    "description": "Property. Model:'https://schema.org/Text'. The canonicalisation applied to the subject before signing. RFC8785-JCS (JSON Canonicalisation Scheme) is the default and lets any verifier reproduce the signed bytes from the subject without matching whitespace, key order or number formatting."
+                },
+                "signedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Property. Model:'https://schema.org/DateTime'. ISO 8601 / xsd:dateTime UTC timestamp when the signature was produced."
+                },
+                "signerLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. The official legal name of the signing organisation as filed in its home registry."
+                },
+                "signerLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. The GLEIF-issued Legal Entity Identifier of the signing organisation. 20 characters, mod-97 check digits (last two)."
+                },
+                "signerOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the signer. When present, allows a consumer to dereference the full organisation record (address, taxID, …) alongside the LEI."
+                },
+                "keyId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Property. Model:'https://schema.org/Text'. Internal identifier of the signing key in the signing platform. Useful for key-rotation audits; not required for verification itself."
+                },
+                "tenantId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Property. Model:'https://schema.org/Text'. Internal identifier of the tenant that owns the signing key. Multi-tenant platforms (e.g. Raetia) use this to scope access to key metadata."
+                },
+                "eventHashHex": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{64}$",
+                    "description": "Property. Model:'https://schema.org/Text'. SHA-256 (lowercase hex) of the canonicalised subject. Serves as a tamper-evidence anchor independent of the signature itself."
+                },
+                "eventSeq": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/Integer'. Sequence number of this signature in the signer's hash-chained provenance log. Lets an auditor place the signature in the signer's history and detect gaps or re-ordering."
+                },
+                "prevHashHex": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{64}$",
+                    "description": "Property. Model:'https://schema.org/Text'. SHA-256 (lowercase hex) of the previous signature in the signer's hash chain. Together with eventHashHex this binds the signature to the signer's immutable log."
+                }
+            }
+        }
+    ],
+    "required": [
+        "id",
+        "type",
+        "subject",
+        "algorithm",
+        "signatureValue",
+        "canonicalization",
+        "signedAt",
+        "signerLegalName",
+        "signerLei"
+    ]
+}
