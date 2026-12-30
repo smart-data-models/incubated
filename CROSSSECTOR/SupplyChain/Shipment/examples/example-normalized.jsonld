@@ -1,0 +1,56 @@
+{
+    "id": "urn:ngsi-ld:Shipment:LONZA-SHIP-2026-4021",
+    "type": "Shipment",
+    "shipmentNumber": {"type": "Property", "value": "LONZA-SHIP-2026-4021"},
+    "trackingNumber": {"type": "Property", "value": "DHLCH8827411903"},
+    "trackingUrl": {"type": "Property", "value": "https://www.dhl.com/track?awb=DHLCH8827411903"},
+    "status": {"type": "Property", "value": "InTransit"},
+    "shippedAt": {"type": "Property", "value": {"@type": "DateTime", "@value": "2026-12-16T07:12:00Z"}},
+    "estimatedDeliveryAt": {"type": "Property", "value": {"@type": "DateTime", "@value": "2026-12-18T15:00:00Z"}},
+    "originLegalName": {"type": "Property", "value": "Lonza Group AG"},
+    "originLei": {"type": "Property", "value": "506700H99BYLJKFDTY79"},
+    "originOrganization": {"type": "Relationship", "object": "urn:ngsi-ld:Organization:LONZA-GROUP-AG"},
+    "originAddress": {
+        "type": "Property",
+        "value": {
+            "streetAddress": "Muenchensteinerstrasse 38",
+            "postalCode": "4002",
+            "addressLocality": "Basel",
+            "addressCountry": "CH"
+        }
+    },
+    "destinationLegalName": {"type": "Property", "value": "Novartis AG"},
+    "destinationLei": {"type": "Property", "value": "5493007HIVTX6SY6XD66"},
+    "destinationOrganization": {"type": "Relationship", "object": "urn:ngsi-ld:Organization:NOVARTIS-AG"},
+    "destinationAddress": {
+        "type": "Property",
+        "value": {
+            "streetAddress": "Lichtstrasse 35",
+            "postalCode": "4056",
+            "addressLocality": "Basel",
+            "addressCountry": "CH"
+        }
+    },
+    "carrierLegalName": {"type": "Property", "value": "DHL Supply Chain (Schweiz) AG"},
+    "invoiceReference": {"type": "Relationship", "object": "urn:ngsi-ld:Invoice:LONZA-INV-2026-4021"},
+    "batchReleaseReference": {"type": "Relationship", "object": "urn:ngsi-ld:BatchRelease:LONZA-BR-2026-11-022"},
+    "totalWeightKg": {"type": "Property", "value": 180.5},
+    "temperatureControlled": {"type": "Property", "value": true},
+    "temperatureRangeC": {"type": "Property", "value": {"min": 2, "max": 8}},
+    "lineItems": {
+        "type": "Property",
+        "value": [
+            {
+                "lineNumber": 1,
+                "description": "Bulk API container - Batch BR-2026-11-022",
+                "sku": "LZ-API-BR202611022",
+                "quantity": 120,
+                "weightKg": 180.5
+            }
+        ]
+    },
+    "@context": [
+        "https://smart-data-models.github.io/dataModel.SupplyChain/context.jsonld",
+        "https://smart-data-models.github.io/data-models/context.jsonld"
+    ]
+}

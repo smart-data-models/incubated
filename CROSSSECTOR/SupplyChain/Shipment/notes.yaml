@@ -1,0 +1,82 @@
+name: Shipment
+subject: SupplyChain
+sector: CROSSSECTOR
+status: incubated
+proposedBy:
+  organization: Chayus Holdings GmbH
+  product: Raetia
+  url: https://raetia.swiss
+  contact: developer@chayus.com
+contributionContext: >
+  Part of a Supply Chain + Trust data-model set contributed from the
+  Raetia product (https://raetia.swiss) with the intent to adopt them
+  within the FIWARE Data Space Connector (DSC) stack. A live NGSI-LD
+  broker instance is available at https://broker.raetia.swiss for
+  reviewer inspection and round-trip verification.
+
+description: >
+  A physical shipment of goods between two legal entities, modelled as
+  a first-class NGSI-LD entity so it can be stored in a context
+  broker, linked to the Invoice it fulfils, attested by a
+  RaetiaSignature, and routed over a FIWARE Data Space Connector.
+  Both the originating and receiving organisations are identified by
+  GLEIF-issued LEIs.
+
+scope: >
+  Generic physical-goods shipment between legal entities. Covers
+  B2B, cross-border and regulated-goods (pharma cold-chain) flows.
+  Agnostic of transport mode (road, rail, air, sea) and carrier.
+
+useCases:
+  - name: Pharma cold-chain shipment
+    summary: >
+      A manufacturer ships an API batch under 2-8 degC to a formulator.
+      The Shipment entity references the Invoice and the BatchRelease
+      it fulfils; a RaetiaSignature attests the shipment manifest at
+      dispatch, and a second one at consignee acceptance.
+  - name: Cross-border B2B delivery
+    summary: >
+      A Swiss supplier ships goods to a German buyer. Both LEIs travel
+      with the entity, letting customs, carrier and buyer each resolve
+      counterparties against GLEIF.
+  - name: Chain-of-custody attestation
+    summary: >
+      Carrier, customs and consignee each sign the same Shipment entity
+      at their handover point. The sequence of RaetiaSignature entities
+      forms an auditable custody chain anchored in GLEIF identities.
+  - name: Returns and recalls
+    summary: >
+      A Shipment entity with status Returned, linked back to the
+      original Invoice, drives the reverse-logistics flow. For a
+      regulated-goods recall the batchReleaseReference lets regulators
+      pull every affected Shipment with a single NGSI-LD query.
+  - name: FIWARE Data Space Connector
+    summary: >
+      In a logistics data space, each participant publishes signed
+      Shipment entities to a shared broker. The policy engine filters
+      visibility by originLei and destinationLei so that only the two
+      counterparties see the commercial details, while the carrier sees
+      only what is needed for transport.
+
+designPrinciples:
+  - Shipment carries no embedded signature; attestation lives in a
+    separate RaetiaSignature entity, which supports multiple
+    attestations across the custody chain.
+  - Both counterparties are identified by GLEIF LEI, with optional
+    NGSI-LD Relationships to full Organization entities.
+  - A Relationship to the Invoice captures the commercial fulfilment
+    without duplicating accounting data in the Shipment.
+  - A Relationship to a BatchRelease supports regulated-goods flows
+    (pharma, chemicals, food) without widening the generic shipment
+    model.
+
+relatedModels:
+  - https://schema.org/ParcelDelivery
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/SupplyChain/Invoice
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/Trust/RaetiaSignature
+
+liveReference:
+  broker: https://broker.raetia.swiss
+  example: https://broker.raetia.swiss/ngsi-ld/v1/entities?type=Shipment
+
+license: Apache-2.0
