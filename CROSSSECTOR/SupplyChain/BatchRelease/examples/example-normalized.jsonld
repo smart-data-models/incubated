@@ -1,0 +1,45 @@
+{
+    "id": "urn:ngsi-ld:BatchRelease:LONZA-BR-2026-11-022",
+    "type": "BatchRelease",
+    "batchNumber": {"type": "Property", "value": "BR-2026-11-022"},
+    "productName": {"type": "Property", "value": "Active Pharmaceutical Ingredient XYZ"},
+    "productCode": {"type": "Property", "value": "LZ-API-XYZ"},
+    "quantityReleased": {"type": "Property", "value": 120},
+    "unitOfMeasure": {"type": "Property", "value": "KGM"},
+    "manufacturedAt": {"type": "Property", "value": {"@type": "DateTime", "@value": "2026-11-20T18:00:00Z"}},
+    "releasedAt": {"type": "Property", "value": {"@type": "DateTime", "@value": "2026-12-14T10:32:00Z"}},
+    "expiryDate": {"type": "Property", "value": {"@type": "Date", "@value": "2029-11-20"}},
+    "releaseStatus": {"type": "Property", "value": "Released"},
+    "manufacturerLegalName": {"type": "Property", "value": "Lonza Group AG"},
+    "manufacturerLei": {"type": "Property", "value": "506700H99BYLJKFDTY79"},
+    "manufacturerOrganization": {"type": "Relationship", "object": "urn:ngsi-ld:Organization:LONZA-GROUP-AG"},
+    "manufacturingSite": {
+        "type": "Property",
+        "value": {
+            "siteId": "CH-GMP-BS-00123",
+            "streetAddress": "Muenchensteinerstrasse 38",
+            "postalCode": "4002",
+            "addressLocality": "Basel",
+            "addressCountry": "CH"
+        }
+    },
+    "responsiblePersonName": {"type": "Property", "value": "Dr. Anna Keller"},
+    "responsiblePersonRole": {"type": "Property", "value": "QualifiedPerson"},
+    "responsiblePersonRegistration": {"type": "Property", "value": "EU-QP-CH-4471"},
+    "regulatoryAuthority": {"type": "Property", "value": "Swissmedic"},
+    "gmpCertificateReference": {"type": "Property", "value": "CH-GMP-2025-04471"},
+    "qcTestResults": {
+        "type": "Property",
+        "value": [
+            {"testName": "Identity (HPLC)", "specification": "Matches reference", "result": "Pass", "pass": true, "testedAt": "2026-12-10T09:00:00Z"},
+            {"testName": "Assay", "specification": "98.0-102.0%", "result": "99.8%", "pass": true, "testedAt": "2026-12-11T09:00:00Z"},
+            {"testName": "Microbial limits", "specification": "<10 CFU/g", "result": "<1 CFU/g", "pass": true, "testedAt": "2026-12-12T09:00:00Z"}
+        ]
+    },
+    "invoiceReferences": {"type": "Relationship", "object": ["urn:ngsi-ld:Invoice:LONZA-INV-2026-4021"]},
+    "shipmentReferences": {"type": "Relationship", "object": ["urn:ngsi-ld:Shipment:LONZA-SHIP-2026-4021"]},
+    "@context": [
+        "https://smart-data-models.github.io/dataModel.SupplyChain/context.jsonld",
+        "https://smart-data-models.github.io/data-models/context.jsonld"
+    ]
+}

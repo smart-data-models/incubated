@@ -1,0 +1,190 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$schemaVersion": "0.0.1",
+    "$id": "https://smart-data-models.github.io/incubated/CROSSSECTOR/SupplyChain/BatchRelease/schema.json",
+    "title": "Smart Data Models - Supply Chain Batch Release",
+    "description": "A formal release decision for a production batch of goods, modelled as an NGSI-LD entity. Primarily used in regulated-goods supply chains (pharma, chemicals, food) where a Qualified Person (QP) or equivalent responsible person signs off a batch before it can be shipped. Both the manufacturer and the releasing organisation are identified by GLEIF-issued LEIs (ISO 17442). The QP is identified by name and professional registration (e.g. EU QP, GMP responsible person). The release itself is typically attested by a RaetiaSignature.",
+    "modelTags": "SupplyChain, Pharma, GMP, QP, BatchRelease, GLEIF, FIWARE-DSC",
+    "$comment": "Designed so that a BatchRelease can be queried from a context broker by batchNumber or releaseStatus, linked from Shipment entities via batchReleaseReference, and attested by one or more RaetiaSignature entities (CROSSSECTOR/Trust/RaetiaSignature). The model is intentionally sector-agnostic so it can carry both pharmaceutical QP release and food/chemical equivalent sign-offs.",
+    "derivedFrom": "",
+    "license": "https://smart-data-models.github.io/dataModel.SupplyChain/BatchRelease/LICENSE.md",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "https://smart-data-models.github.io/data-models/common-schema.json#/definitions/GSMA-Commons"
+        },
+        {
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "Property. NGSI entity type. It has to be BatchRelease.",
+                    "enum": [
+                        "BatchRelease"
+                    ]
+                },
+                "batchNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Property. Model:'https://schema.org/identifier'. Manufacturer-assigned batch or lot number."
+                },
+                "productName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/name'. Commercial or scientific name of the produced goods."
+                },
+                "productCode": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/productID'. Manufacturer or catalogue product code."
+                },
+                "quantityReleased": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Property. Model:'https://schema.org/QuantitativeValue'. Quantity released to market or next step, in the declared unit."
+                },
+                "unitOfMeasure": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/unitCode'. UN/CEFACT Common Code (e.g. KGM, LTR, TNE) or free-form unit label."
+                },
+                "manufacturedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Property. Model:'https://schema.org/DateTime'. UTC timestamp when manufacturing of the batch was completed."
+                },
+                "releasedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Property. Model:'https://schema.org/DateTime'. UTC timestamp of the release decision by the responsible person."
+                },
+                "expiryDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Property. Model:'https://schema.org/Date'. Shelf-life expiry date for the released batch."
+                },
+                "releaseStatus": {
+                    "type": "string",
+                    "enum": [
+                        "Released",
+                        "ConditionallyReleased",
+                        "Quarantine",
+                        "Rejected",
+                        "Recalled"
+                    ],
+                    "description": "Property. Model:'https://schema.org/Text'. Current release status of the batch."
+                },
+                "manufacturerLegalName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/legalName'. Legal name of the manufacturing organisation."
+                },
+                "manufacturerLei": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+                    "description": "Property. Model:'ISO 17442 LEI'. GLEIF-issued Legal Entity Identifier of the manufacturer."
+                },
+                "manufacturerOrganization": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        },
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Property. Identifier format of any NGSI entity"
+                        }
+                    ],
+                    "description": "Relationship. Model:'https://schema.org/URL'. Optional link to a dataModel.Organization entity for the manufacturer."
+                },
+                "manufacturingSite": {
+                    "type": "object",
+                    "description": "Property. Model:'https://schema.org/PostalAddress'. Structured postal address of the manufacturing site.",
+                    "properties": {
+                        "siteId": {"type": "string", "description": "GMP site identifier (e.g. FDA Establishment Identifier, EudraGMDP site ID)."},
+                        "streetAddress": {"type": "string"},
+                        "postalCode": {"type": "string"},
+                        "addressLocality": {"type": "string"},
+                        "addressRegion": {"type": "string"},
+                        "addressCountry": {"type": "string", "description": "ISO 3166-1 alpha-2 code."}
+                    }
+                },
+                "responsiblePersonName": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/name'. Full name of the Qualified Person / responsible person signing off the batch."
+                },
+                "responsiblePersonRole": {
+                    "type": "string",
+                    "enum": [
+                        "QualifiedPerson",
+                        "ResponsiblePharmacist",
+                        "QualityManager",
+                        "FoodSafetyOfficer",
+                        "Other"
+                    ],
+                    "description": "Property. Model:'https://schema.org/roleName'. Professional role under which the release is signed."
+                },
+                "responsiblePersonRegistration": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/identifier'. Professional registration identifier of the responsible person (e.g. EU QP registration number)."
+                },
+                "regulatoryAuthority": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/GovernmentOrganization'. Supervising regulatory authority (e.g. Swissmedic, EMA, FDA, EFSA)."
+                },
+                "gmpCertificateReference": {
+                    "type": "string",
+                    "description": "Property. Model:'https://schema.org/identifier'. GMP certificate identifier covering the manufacturing site."
+                },
+                "qcTestResults": {
+                    "type": "array",
+                    "description": "Property. Summary of quality-control tests supporting the release decision.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "testName": {"type": "string"},
+                            "specification": {"type": "string"},
+                            "result": {"type": "string"},
+                            "pass": {"type": "boolean"},
+                            "testedAt": {"type": "string", "format": "date-time"}
+                        },
+                        "required": ["testName", "pass"]
+                    }
+                },
+                "invoiceReferences": {
+                    "type": "array",
+                    "description": "Relationship. Optional list of Invoice entities drawing from this batch.",
+                    "items": {
+                        "anyOf": [
+                            {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$"},
+                            {"type": "string", "format": "uri"}
+                        ]
+                    }
+                },
+                "shipmentReferences": {
+                    "type": "array",
+                    "description": "Relationship. Optional list of Shipment entities carrying material from this batch.",
+                    "items": {
+                        "anyOf": [
+                            {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$"},
+                            {"type": "string", "format": "uri"}
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "required": [
+        "id",
+        "type",
+        "batchNumber",
+        "productName",
+        "manufacturedAt",
+        "releasedAt",
+        "releaseStatus",
+        "manufacturerLegalName",
+        "manufacturerLei",
+        "responsiblePersonName",
+        "responsiblePersonRole"
+    ]
+}

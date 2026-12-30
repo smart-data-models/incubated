@@ -1,0 +1,90 @@
+name: BatchRelease
+subject: SupplyChain
+sector: CROSSSECTOR
+status: incubated
+proposedBy:
+  organization: Chayus Holdings GmbH
+  product: Raetia
+  url: https://raetia.swiss
+  contact: developer@chayus.com
+contributionContext: >
+  Part of a Supply Chain + Trust data-model set contributed from the
+  Raetia product (https://raetia.swiss) with the intent to adopt them
+  within the FIWARE Data Space Connector (DSC) stack. A live NGSI-LD
+  broker instance is available at https://broker.raetia.swiss for
+  reviewer inspection and round-trip verification.
+
+description: >
+  A formal release decision for a production batch of goods, modelled
+  as an NGSI-LD entity. Primarily used in regulated-goods supply chains
+  (pharma, chemicals, food) where a Qualified Person (QP) or equivalent
+  responsible person signs off a batch before it can be shipped. Both
+  the manufacturer and the releasing organisation are identified by
+  GLEIF-issued LEIs. The release itself is typically attested by a
+  RaetiaSignature carrying the QP's cryptographic signature.
+
+scope: >
+  Regulated-goods batch release. Sector-agnostic enough to carry
+  pharmaceutical EU QP release, cGMP release under FDA 21 CFR, food
+  safety sign-off, and chemical production release. Not intended to
+  model the detailed GMP batch record itself (that stays in the
+  manufacturer's MES), only the release decision and the evidence
+  needed to act on it downstream.
+
+useCases:
+  - name: EU QP pharmaceutical release
+    summary: >
+      A Qualified Person at an EU manufacturing site signs off an API
+      batch under EU GMP Annex 16. The BatchRelease entity carries the
+      QP identity, site GMP certificate, QC test summary, and release
+      status; a RaetiaSignature carries the QP's Ed25519 signature
+      anchored in the manufacturer's LEI.
+  - name: Downstream shipment gating
+    summary: >
+      A Shipment entity references the BatchRelease via
+      batchReleaseReference. A policy engine or workflow refuses to
+      accept Shipment entities whose BatchRelease is in Quarantine or
+      Rejected status, enforcing release-before-ship at the data-space
+      level.
+  - name: Recall propagation
+    summary: >
+      When a batch is recalled, the BatchRelease entity's status flips
+      to Recalled and a new RaetiaSignature is published. Subscribers
+      to the broker receive the update and pull every linked Shipment
+      and Invoice to drive the recall workflow.
+  - name: Food safety release
+    summary: >
+      A Food Safety Officer at a dairy producer signs off a production
+      batch. Downstream retailers verify the signature against the
+      producer's LEI before accepting into warehouse management.
+  - name: FIWARE Data Space Connector
+    summary: >
+      Inside a pharma data space, each manufacturer publishes signed
+      BatchRelease entities to the shared broker. Regulators and
+      wholesalers subscribe to releaseStatus changes and pull QC
+      evidence on demand.
+
+designPrinciples:
+  - BatchRelease carries no embedded signature; the QP's release
+    signature lives in a separate RaetiaSignature entity, which allows
+    counter-signatures (e.g. a second QP) and later supervisory
+    attestations without reshaping the release itself.
+  - The manufacturer is identified by GLEIF LEI, with optional NGSI-LD
+    Relationship to a full Organization entity.
+  - The responsible person is identified by name plus professional
+    registration, keeping the model portable across jurisdictions.
+  - QC test results are summarised, not reproduced in full - the
+    canonical record stays in the manufacturer's MES or QMS.
+  - Links to Invoice and Shipment entities are optional arrays, so a
+    single batch can serve many downstream flows.
+
+relatedModels:
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/SupplyChain/Shipment
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/SupplyChain/Invoice
+  - https://github.com/smart-data-models/incubated/tree/master/CROSSSECTOR/Trust/RaetiaSignature
+
+liveReference:
+  broker: https://broker.raetia.swiss
+  example: https://broker.raetia.swiss/ngsi-ld/v1/entities?type=BatchRelease
+
+license: Apache-2.0
